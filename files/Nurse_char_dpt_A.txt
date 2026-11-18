@@ -1,0 +1,32 @@
+301A001	1.00	1	Preference for night shifts
+301A002	0.75	1	Preference for early shifts
+301A003	1.00	1	No early shifts
+301A004	1.00	1	Preference for early shifts
+301A005	1.00	1	Preference for late shifts
+301A006	1.00	1	/
+301A007	1.00	1	/
+301A008	1.00	1	Preference for weekend day off
+301A009	1.00	1	/
+301A010	1.00	1	Preference for Wednesday day off
+302A011	0.75	2	/
+302A012	0.75	2	No weekend shifts
+302A013	1.00	2	Preference for weekend day on
+302A014	0.75	2	/
+302A015	0.75	2	/
+302A016	0.75	2	Preference for Tuesday day off, Thursday day on
+302A017	0.75	2	Preference Monday day off
+302A018	0.75	2	/
+302A019	0.75	2	Preference for Thursday and Friday day off
+302A020	0.75	2	Preference for weekend day off
+302A021	0.75	2	/
+302A022	0.75	2	Preference for weekend day on
+302A023	1.00	2	/
+302A024	1.00	2	/
+302A025	0.75	2	Preference Monday day off
+302A026	0.75	2	/
+302A027	0.75	2	Preference for Thursday and Friday day off
+302A028	0.75	2	Preference for weekend day off
+302A029	1.00	2	No weekend shifts
+302A030	0.75	2	/
+302A031	0.75	2	Preference for weekend day on
+302A032	1.00	2	/

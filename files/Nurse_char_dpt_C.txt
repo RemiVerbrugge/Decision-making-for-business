@@ -1,0 +1,33 @@
+301C001	0.75	1	/
+301C002	1.00	1	Preference for early shifts
+301C003	1.00	1	No early shifts
+301C004	0.75	1	Preference for early shifts
+301C005	1.00	1	Preference for late shifts
+301C006	0.75	1	No early shifts
+301C007	0.75	1	/
+301C008	1.00	1	Preference for weekend day off
+301C009	1.00	1	/
+302C010	0.75	2	/
+302C011	0.75	2	/
+302C012	0.75	2	Only late shifts
+302C013	0.75	2	No early shifts
+302C014	0.75	2	/
+302C015	1.00	2	No weekend shifts
+302C016	1.00	2	Preference for weekend day on
+302C017	1.00	2	/
+302C018	0.75	2	/
+302C019	0.75	2	Preference for Tuesday day off, Thursday day on
+302C020	0.75	2	Preference Monday day off
+302C021	0.50	2	/
+302C022	1.00	2	Preference for Thursday and Friday day off
+302C023	0.75	2	Preference for weekend day off
+302C024	1.00	2	No weekend shifts
+302C025	1.00	2	/
+302C026	1.00	2	Preference for weekend day on
+302C027	0.75	2	/
+302C028	0.50	2	/
+302C029	1.00	2	/
+302C030	0.75	2	Preference for weekend day off
+302C031	0.75	2	Preference for Monday day off
+302C032	1.00	2	/
+302C033	1.00	2	/
