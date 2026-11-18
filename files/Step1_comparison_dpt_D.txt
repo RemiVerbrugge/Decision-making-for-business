@@ -1,0 +1,3 @@
+variant	assigned	nurses	total_score	open_type1	open_type2	above_type1	above_type2
+LITERAL	47	47	0	5.25	15.75	1.50	3.50
+FIT	47	47	0	3.75	13.25	0.00	1.00

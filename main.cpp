@@ -15,7 +15,6 @@
 #include <assert.h>
 #include <string>
 #include <vector>
-#include <map>
 
 /*  DMB Group 3 - changes to the course template (Prof. Vanhoucke, J. Snauwaert).
     Every change is marked with "FIX G3" and a number:
@@ -30,7 +29,10 @@
 
     Additions DMB Group 3 (Case E, Giano's assignment procedure):
     ./roster A assign   runs the assignment procedure instead of the monthly roster
-    STEP 0  budget per nurse type x line of work (unit: 1 line = 1 full-time nurse, employment rate 1.00)  */
+    STEP 0  budget per nurse type x line of work (unit: 1 line = 1 full-time nurse, employment rate 1.00)
+    STEP 1  preference score per nurse x budget component (Table 17); assign best matches, score <= 10
+            run in two variants: LITERAL (case text) and FIT (chosen; on equal score prefer a component
+            where the nurse fits without exceeding the budget)  */
 
 #define NURSES 100
 #define DAYS 30
@@ -525,60 +527,251 @@ std::vector<BudgetComponent> budget;
 
 /**
  STEP 0. Decompose the FTE budget of Case D into a budget per nurse type, line of work and shift type.
- Reads files/Lines_dpt_X.txt (row, line, type) and files/Cyclic_roster_dpt_X.txt (one 28-day pattern per row).
+ Reads files/Lines_dpt_X.txt: per line of work its name, shift type, weekly pattern Mon-Sun (7 codes)
+ and the number of type 1 and type 2 nurses (from D_Output_CaseE). The 28-day pattern is the week repeated.
  Writes files/Budget_dpt_X.txt.
  */
 void step0_budget()
 {
     budget.clear();
-    std::map<std::pair<int, std::string>, int> index;   ///< (type, line) -> position in budget
-
-    /// Cyclic roster: number of lines, then 28 codes per line
-    strcpy(filename, "files/Cyclic_roster_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
-    input = fopen(filename, "r");
-    if (input == NULL) { printf("Cannot open %s\n", filename); exit(1); }
-    int n_lines;
-    fscanf(input, "%d", &n_lines);
-    std::vector<std::vector<int> > patterns(n_lines, std::vector<int>(number_days));
-    for (k = 0; k < n_lines; k++)
-        for (i = 0; i < number_days; i++)
-            fscanf(input, "%d", &patterns[k][i]);
-    fclose(input);
-
-    /// Lines: row number, line of work, nurse type
     strcpy(filename, "files/Lines_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
     input = fopen(filename, "r");
     if (input == NULL) { printf("Cannot open %s\n", filename); exit(1); }
-    int row, type;  char line[10];
-    for (k = 0; k < n_lines; k++)
+
+    char line[10], shift_letter[4];
+    int week[7], per_type[3];
+    while (fscanf(input, "%9s %3s", line, shift_letter) == 2)
     {
-        fscanf(input, "%d %9s %d", &row, line, &type);
-        std::pair<int, std::string> key(type, std::string(line));
-        if (index.find(key) == index.end())
+        for (i = 0; i < 7; i++)  fscanf(input, "%d", &week[i]);
+        fscanf(input, "%d %d", &per_type[1], &per_type[2]);
+        for (int t = 1; t <= 2; t++)
         {
+            if (per_type[t] == 0) continue;
             BudgetComponent b;
-            b.type = type;  b.line = line;  b.shift_type = line[0];
-            b.pattern = patterns[row - 1];  b.budget = 0;  b.assigned = 0;
-            index[key] = (int) budget.size();
+            b.type = t;  b.line = line;  b.shift_type = shift_letter[0];
+            for (i = 0; i < number_days; i++)  b.pattern.push_back(week[i % 7]);
+            b.budget = per_type[t];   ///< 1 line = 1 full-time nurse (employment rate 1.00)
+            b.assigned = 0;
             budget.push_back(b);
         }
-        budget[index[key]].budget += 1;   ///< every row of the cyclic roster is one line = one full-time nurse
     }
     fclose(input);
 
-    /// Output
+    /// Output, sorted by type then line
     strcpy(filename, "files/Budget_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
     output = fopen(filename, "w");
     fprintf(output, "type\tline\tshift\tbudget\n");
     double total[3] = {0, 0, 0};
-    for (size_t b = 0; b < budget.size(); b++)
-    {
-        fprintf(output, "%d\t%s\t%c\t%.2f\n", budget[b].type, budget[b].line.c_str(), budget[b].shift_type, budget[b].budget);
-        total[budget[b].type] += budget[b].budget;
-    }
+    for (int t = 1; t <= 2; t++)
+        for (size_t b = 0; b < budget.size(); b++)
+            if (budget[b].type == t)
+            {
+                fprintf(output, "%d\t%s\t%c\t%.2f\n", t, budget[b].line.c_str(), budget[b].shift_type, budget[b].budget);
+                total[t] += budget[b].budget;
+            }
     fclose(output);
     printf("Department %s - step 0: %d budget components, type 1 = %.2f, type 2 = %.2f lines\n",
            department, (int) budget.size(), total[1], total[2]);
+}
+
+/** A current nurse with the cyclical preferences of Table 17 */
+struct Nurse
+{
+    std::string number;         ///< personnel number
+    double employment;          ///< employment rate (1.00 = full time)
+    int type;                   ///< nurse type (1 or 2)
+    std::string stipulation;    ///< text of Table 17 ("Cyclical preferences / Contract Stipulations")
+    bool cannot[3];             ///< cannot work E / L / N
+    bool no_weekend;            ///< "No weekend shifts"
+    char prefers;               ///< preferred shift type 'E', 'L', 'N' or 0 (no preference)
+    bool day_off[7];            ///< prefers this weekday off (0 = Monday ... 6 = Sunday)
+    bool day_on[7];             ///< prefers to work this weekday
+    int component;              ///< index of the assigned budget component, -1 = not assigned
+    int score;                  ///< preference score of the assignment
+};
+std::vector<Nurse> nurses;
+
+/** Penalties of STEP 1. 10 and 5 are given in the case; 1 per day is our choice ("small penalty"). */
+const int PEN_CANNOT = 10, PEN_NOT_PREFERRED = 5, PEN_DAY = 1, MAX_SCORE = 10;
+
+int shift_index(char c) { return (c == 'E') ? 0 : (c == 'L') ? 1 : 2; }
+
+/**
+ Translate the Table 17 text of a nurse into the fields cannot / no_weekend / prefers / day_off / day_on.
+ Stops the program on a text that is not in the list, so no stipulation is silently ignored.
+ */
+void parse_stipulation(Nurse &n)
+{
+    for (int s = 0; s < 3; s++)  n.cannot[s] = false;
+    for (int d = 0; d < 7; d++)  { n.day_off[d] = false;  n.day_on[d] = false; }
+    n.no_weekend = false;  n.prefers = 0;
+    const std::string &t = n.stipulation;
+
+    if      (t == "/" || t.empty())                                       { }
+    else if (t == "No early shifts")                                      n.cannot[0] = true;
+    else if (t == "Only late shifts")                                     { n.cannot[0] = true;  n.cannot[2] = true; }
+    else if (t == "No weekend shifts")                                    n.no_weekend = true;
+    else if (t == "Preference for early shifts")                          n.prefers = 'E';
+    else if (t == "Preference for late shifts")                           n.prefers = 'L';
+    else if (t == "Preference for night shifts")                          n.prefers = 'N';
+    else if (t == "Preference for weekend day off")                       { n.day_off[5] = true;  n.day_off[6] = true; }
+    else if (t == "Preference for weekend day on")                        { n.day_on[5] = true;   n.day_on[6] = true; }
+    else if (t == "Preference Monday day off" || t == "Preference for Monday day off")  n.day_off[0] = true;
+    else if (t == "Preference for Wednesday day off")                     n.day_off[2] = true;
+    else if (t == "Preference Monday and Tuesday day off")                { n.day_off[0] = true;  n.day_off[1] = true; }
+    else if (t == "Preference for Thursday and Friday day off")           { n.day_off[3] = true;  n.day_off[4] = true; }
+    else if (t == "Preference for Tuesday day off, Thursday day on")      { n.day_off[1] = true;  n.day_on[3] = true; }
+    else { printf("Unknown stipulation for %s: '%s'\n", n.number.c_str(), t.c_str());  exit(1); }
+}
+
+/** Read files/Nurse_char_dpt_X.txt: number, employment rate, type, Table 17 text (tab separated) */
+void read_nurse_characteristics()
+{
+    nurses.clear();
+    strcpy(filename, "files/Nurse_char_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
+    input = fopen(filename, "r");
+    if (input == NULL) { printf("Cannot open %s\n", filename); exit(1); }
+    char buf[500];
+    while (fgets(buf, sizeof(buf), input))
+    {
+        std::string row(buf);
+        while (!row.empty() && (row.back() == '\n' || row.back() == '\r'))  row.pop_back();
+        if (row.empty()) continue;
+        std::vector<std::string> f;
+        size_t pos = 0, tab;
+        while ((tab = row.find('\t', pos)) != std::string::npos) { f.push_back(row.substr(pos, tab - pos));  pos = tab + 1; }
+        f.push_back(row.substr(pos));
+        Nurse n;
+        n.number = f[0];  n.employment = atof(f[1].c_str());  n.type = atoi(f[2].c_str());
+        n.stipulation = (f.size() > 3) ? f[3] : "";
+        n.component = -1;  n.score = -1;
+        parse_stipulation(n);
+        nurses.push_back(n);
+    }
+    fclose(input);
+}
+
+/** Preference score of nurse n for budget component b (STEP 1 of Giano's procedure) */
+int preference_score(const Nurse &n, const BudgetComponent &b)
+{
+    int score = 0;
+    bool works[7];
+    for (int d = 0; d < 7; d++)  works[d] = (b.pattern[d] != 0);
+
+    if (n.cannot[shift_index(b.shift_type)])                score += PEN_CANNOT;          ///< cannot work this shift type
+    if (n.no_weekend && (works[5] || works[6]))             score += PEN_CANNOT;          ///< cannot work weekends
+    if (n.prefers != 0 && n.prefers != b.shift_type)        score += PEN_NOT_PREFERRED;   ///< prefers another shift type
+    for (int d = 0; d < 7; d++)
+    {
+        if (n.day_off[d] && works[d])                       score += PEN_DAY;             ///< works on a preferred day off
+        if (n.day_on[d] && !works[d])                       score += PEN_DAY;             ///< free on a preferred working day
+    }
+    return score;
+}
+
+/**
+ STEP 1. Assign nurses to preferred schedules.
+ Repeatedly take, over all open budget components, the pair (unassigned nurse of the same type, component)
+ with the lowest preference score. A component is open as long as the sum of the employment rates assigned
+ to it is below its budget. Pairs with a score above MAX_SCORE are not allowed.
+ Ties:  fit_first = false (LITERAL): random among all pairs with the lowest score
+        fit_first = true  (FIT):     random among the pairs with the lowest score where the nurse fits in the
+                                     component without exceeding its budget; only if there is none, random among all
+ Writes files/Scores_dpt_X.txt (all scores), files/Assignment_step1<suffix>_dpt_X.txt and one line in
+ files/Step1_comparison_dpt_X.txt.
+ */
+void step1_assign_preferred(bool fit_first, const char *variant, const char *suffix)
+{
+    read_nurse_characteristics();
+    for (size_t b = 0; b < budget.size(); b++)  budget[b].assigned = 0;
+    const double EPS = 1e-9;
+
+    /// All scores, for checking by hand
+    strcpy(filename, "files/Scores_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
+    output = fopen(filename, "w");
+    fprintf(output, "nurse\ttype\temployment\tstipulation");
+    for (size_t b = 0; b < budget.size(); b++)  fprintf(output, "\tT%d_%s", budget[b].type, budget[b].line.c_str());
+    fprintf(output, "\n");
+    for (size_t n = 0; n < nurses.size(); n++)
+    {
+        fprintf(output, "%s\t%d\t%.2f\t%s", nurses[n].number.c_str(), nurses[n].type, nurses[n].employment, nurses[n].stipulation.c_str());
+        for (size_t b = 0; b < budget.size(); b++)
+        {
+            if (budget[b].type == nurses[n].type)  fprintf(output, "\t%d", preference_score(nurses[n], budget[b]));
+            else                                   fprintf(output, "\t-");
+        }
+        fprintf(output, "\n");
+    }
+    fclose(output);
+
+    /// Greedy assignment
+    while (true)
+    {
+        int best = MAX_SCORE + 1;
+        std::vector<std::pair<int, int> > ties;   ///< (nurse, component) with the best score
+        for (size_t n = 0; n < nurses.size(); n++)
+        {
+            if (nurses[n].component != -1) continue;
+            for (size_t b = 0; b < budget.size(); b++)
+            {
+                if (budget[b].type != nurses[n].type || budget[b].assigned >= budget[b].budget - EPS) continue;
+                int sc = preference_score(nurses[n], budget[b]);
+                if (sc < best) { best = sc;  ties.clear(); }
+                if (sc == best) ties.push_back(std::make_pair((int) n, (int) b));
+            }
+        }
+        if (ties.empty()) break;   ///< no open component with an eligible nurse left
+        if (fit_first)
+        {
+            std::vector<std::pair<int, int> > fits;
+            for (size_t p = 0; p < ties.size(); p++)
+                if (budget[ties[p].second].assigned + nurses[ties[p].first].employment <= budget[ties[p].second].budget + EPS)
+                    fits.push_back(ties[p]);
+            if (!fits.empty())  ties = fits;
+        }
+        std::pair<int, int> pick = ties[rand() % ties.size()];
+        nurses[pick.first].component = pick.second;
+        nurses[pick.first].score = best;
+        budget[pick.second].assigned += nurses[pick.first].employment;
+    }
+
+    /// Output
+    strcpy(filename, "files/Assignment_step1");  strcat(filename, suffix);  strcat(filename, "_dpt_");
+    strcat(filename, department);  strcat(filename, ".txt");
+    output = fopen(filename, "w");
+    fprintf(output, "nurse\ttype\temployment\tstipulation\tline\tscore\n");
+    int n_assigned = 0, total_score = 0;
+    for (size_t n = 0; n < nurses.size(); n++)
+    {
+        const Nurse &x = nurses[n];
+        if (x.component >= 0) { n_assigned++;  total_score += x.score; }
+        fprintf(output, "%s\t%d\t%.2f\t%s\t%s\t%s\n", x.number.c_str(), x.type, x.employment, x.stipulation.c_str(),
+                (x.component >= 0) ? budget[x.component].line.c_str() : "-",
+                (x.component >= 0) ? std::to_string(x.score).c_str() : "-");
+    }
+    fprintf(output, "\ntype\tline\tbudget\tassigned\topen\n");
+    double open_total[3] = {0, 0, 0}, over_total[3] = {0, 0, 0};
+    for (int t = 1; t <= 2; t++)
+        for (size_t b = 0; b < budget.size(); b++)
+            if (budget[b].type == t)
+            {
+                double open = budget[b].budget - budget[b].assigned;
+                fprintf(output, "%d\t%s\t%.2f\t%.2f\t%.2f\n", t, budget[b].line.c_str(), budget[b].budget, budget[b].assigned, open);
+                if (open > EPS) open_total[t] += open;  else over_total[t] -= open;
+            }
+    fclose(output);
+    printf("Department %s - step 1 %-7s: %d of %d nurses assigned (total score %d); open: type 1 = %.2f, type 2 = %.2f; "
+           "above budget: type 1 = %.2f, type 2 = %.2f\n", department, variant, n_assigned, (int) nurses.size(), total_score,
+           open_total[1], open_total[2], over_total[1], over_total[2]);
+
+    /// Comparison of the variants (one line per variant)
+    strcpy(filename, "files/Step1_comparison_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
+    output = fopen(filename, fit_first ? "a" : "w");
+    if (!fit_first)
+        fprintf(output, "variant\tassigned\tnurses\ttotal_score\topen_type1\topen_type2\tabove_type1\tabove_type2\n");
+    fprintf(output, "%s\t%d\t%d\t%d\t%.2f\t%.2f\t%.2f\t%.2f\n", variant, n_assigned, (int) nurses.size(), total_score,
+            open_total[1], open_total[2], over_total[1], over_total[2]);
+    fclose(output);
 }
 
 /**
@@ -620,7 +813,11 @@ int main (int argc, char * const argv[])
     /** CASE E: Giano's assignment procedure (./roster A assign) */
     if ((argc > 2) && (strcmp(argv[2], "assign") == 0))
     {
+        srand((unsigned) 1000);   ///< same seed as the template
         step0_budget();
+        step1_assign_preferred(false, "LITERAL", "_literal");   ///< case text, for comparison
+        srand((unsigned) 1000);
+        step1_assign_preferred(true, "FIT", "");                 ///< chosen variant, input for step 2
         return 0;
     }
     

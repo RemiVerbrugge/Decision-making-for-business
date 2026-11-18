@@ -1,0 +1,60 @@
+nurse	type	employment	stipulation	line	score
+301C001	1	0.75	/	E5	0
+301C002	1	1.00	Preference for early shifts	E5	0
+301C003	1	1.00	No early shifts	N7	0
+301C004	1	0.75	Preference for early shifts	E4	0
+301C005	1	1.00	Preference for late shifts	L6	0
+301C006	1	0.75	No early shifts	N1	0
+301C007	1	0.75	/	L2	0
+301C008	1	1.00	Preference for weekend day off	E1	0
+301C009	1	1.00	/	L2	0
+302C010	2	0.75	/	L4	0
+302C011	2	0.75	/	E5	0
+302C012	2	0.75	Only late shifts	L7	0
+302C013	2	0.75	No early shifts	L3	0
+302C014	2	0.75	/	E3	0
+302C015	2	1.00	No weekend shifts	E2	0
+302C016	2	1.00	Preference for weekend day on	L5	0
+302C017	2	1.00	/	N6	0
+302C018	2	0.75	/	E2	0
+302C019	2	0.75	Preference for Tuesday day off, Thursday day on	L3	0
+302C020	2	0.75	Preference Monday day off	L3	0
+302C021	2	0.50	/	L1	0
+302C022	2	1.00	Preference for Thursday and Friday day off	E7	0
+302C023	2	0.75	Preference for weekend day off	N2	0
+302C024	2	1.00	No weekend shifts	E2	0
+302C025	2	1.00	/	L7	0
+302C026	2	1.00	Preference for weekend day on	E5	0
+302C027	2	0.75	/	N6	0
+302C028	2	0.50	/	L4	0
+302C029	2	1.00	/	E3	0
+302C030	2	0.75	Preference for weekend day off	N2	0
+302C031	2	0.75	Preference for Monday day off	E2	0
+302C032	2	1.00	/	E6	0
+302C033	2	1.00	/	E5	0
+
+type	line	budget	assigned	open
+1	E1	2.00	1.00	1.00
+1	E4	1.00	0.75	0.25
+1	E5	1.00	1.75	-0.75
+1	L2	1.00	1.75	-0.75
+1	L3	1.00	0.00	1.00
+1	L6	1.00	1.00	0.00
+1	L7	1.00	0.00	1.00
+1	N1	1.00	0.75	0.25
+1	N3	1.00	0.00	1.00
+1	N5	1.00	0.00	1.00
+1	N7	1.00	1.00	0.00
+2	E2	3.00	3.50	-0.50
+2	E3	1.00	1.75	-0.75
+2	E5	3.00	2.75	0.25
+2	E6	1.00	1.00	0.00
+2	E7	1.00	1.00	0.00
+2	L1	1.00	0.50	0.50
+2	L3	3.00	2.25	0.75
+2	L4	1.00	1.25	-0.25
+2	L5	1.00	1.00	0.00
+2	L7	3.00	1.75	1.25
+2	N2	1.00	1.50	-0.50
+2	N4	1.00	0.00	1.00
+2	N6	1.00	1.75	-0.75

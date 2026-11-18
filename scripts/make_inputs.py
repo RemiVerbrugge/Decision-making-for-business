@@ -6,15 +6,16 @@ Usage:
 Sources (nothing is typed in by hand, except the proposed constraints below):
     C_Output          number of shifts, duration, start times (Case C)
     D_Input           staffing requirement per shift after the 25% buffer (Case D)
-    D_Output_A..D     cyclic roster per line of work, 28 days, codes 0 = off, 1/2/3 = shifts by start time
-    D_Output_CaseE    number of type 1 nurses per line (type 1 rows come first in D_Output_X)
+    D_Output_A..D     anonymous cyclic roster, 28 days, codes 0 = off, 1/2/3 = shifts by start time
+    D_Output_CaseE    per line of work: weekly pattern and number of type 1 / type 2 nurses per department
     Tables_exhibits   Table 20 (preferences, employment rate, nurse type) and Table 17 (cyclical preferences)
 
 Output per department X:
     Shift_system_dpt_X.txt   template format
     Cyclic_roster_dpt_X.txt  template format (one row per line of work = per nurse)
     Constraints_dpt_X.txt    template format, PROPOSED values (see CONSTRAINTS)
-    Lines_dpt_X.txt          row number, line of work, nurse type of each cyclic-roster row
+    Lines_dpt_X.txt          per line of work: name, shift type, weekly pattern Mon-Sun (7 codes),
+                             number of type 1 and type 2 nurses (copied from D_Output_CaseE)
     Nurses_dpt_X.txt         current staff in Personnel format (number, 28x5 preferences, employment, type),
                              in exhibit order; Giano's assignment (step 0-3) turns this into Personnel_dpt_X.txt
     Nurse_char_dpt_X.txt     number, employment, type, cyclical preference text from Table 17
@@ -73,18 +74,19 @@ def main(model_path, exhibits_path, out_dir):
         vals = row_values(d_in, r + 1 + k, 1 + 2 * n_shifts)
         req[vals[0]] = vals[1 + n_shifts:1 + 2 * n_shifts]
 
-    # Type 1 count per line (D_Output_CaseE)
+    # Lines of work with their weekly pattern and nurses per type (D_Output_CaseE)
     ce = wb["D_Output_CaseE"]
     r = find_row(ce, "Line")
-    t1_col = {d: 5 + 2 * i for i, d in enumerate(DEPTS)}  # column E = A type 1, G = B type 1, ...
+    t1_col = {d: 5 + 2 * i for i, d in enumerate(DEPTS)}  # column E = A type 1, F = A type 2, G = B type 1, ...
     code = {"E": 1, "L": 2, "N": 3}
-    patterns, type1 = {}, {d: Counter() for d in DEPTS}
+    lines = []  # (name, shift, weekly pattern, {dept: (type 1, type 2)})
     rr = r + 1
     while ce.cell(rr, 1).value not in (None, "Total nurses"):
         name, shift, pat = ce.cell(rr, 1).value, ce.cell(rr, 2).value, ce.cell(rr, 3).value
-        patterns[tuple(code[shift] if s != "-" else 0 for s in pat.split())] = name
-        for d in DEPTS:
-            type1[d][name] = ce.cell(rr, t1_col[d]).value or 0
+        week = [code[shift] if s != "-" else 0 for s in pat.split()]
+        assert len(week) == 7, f"pattern of {name} is not 7 days"
+        lines.append((name, shift, week,
+                      {d: (ce.cell(rr, t1_col[d]).value or 0, ce.cell(rr, t1_col[d] + 1).value or 0) for d in DEPTS}))
         rr += 1
 
     c_ = CONSTRAINTS
@@ -97,21 +99,26 @@ def main(model_path, exhibits_path, out_dir):
             for k in range(n_shifts):
                 f.write(f"{req[d][k]}\n")
 
-        # Cyclic roster + line/type per row
+        # Lines of work: name, shift, weekly pattern, nurses per type
+        with open(os.path.join(out_dir, f"Lines_dpt_{d}.txt"), "w") as f:
+            for name, shift, week, per_dept in lines:
+                t1, t2 = per_dept[d]
+                if t1 + t2 > 0:
+                    f.write(f"{name}\t{shift}\t" + "\t".join(str(v) for v in week) + f"\t{t1}\t{t2}\n")
+        n_t1 = sum(pd[d][0] for _, _, _, pd in lines)
+        n = n_t1 + sum(pd[d][1] for _, _, _, pd in lines)
+
+        # Anonymous cyclic roster (D_Output_X); check: every row is a line pattern repeated 4 times
         ws = wb[f"D_Output_{d}"]
-        n = ws["A1"].value
+        assert ws["A1"].value == n, f"D_Output_{d} has {ws['A1'].value} rows, D_Output_CaseE {n}"
         rows = [row_values(ws, 4 + k, DAYS) for k in range(n)]
-        names = [patterns[tuple(rw[:7])] for rw in rows]
-        n_t1 = sum(type1[d].values())
-        assert Counter(names[:n_t1]) == +type1[d], f"type 1 rows of D_Output_{d} do not match D_Output_CaseE"
+        weeks = Counter(tuple(w) for _, _, w, pd in lines for _ in range(sum(pd[d])))
+        assert Counter(tuple(rw[:7]) for rw in rows) == weeks, f"D_Output_{d} does not match D_Output_CaseE"
         assert all(rw[:7] == rw[7:14] == rw[14:21] == rw[21:28] for rw in rows), "roster is not weekly cyclic"
         with open(os.path.join(out_dir, f"Cyclic_roster_dpt_{d}.txt"), "w") as f:
             f.write(f"{n}\n")
             for rw in rows:
                 f.write("\t".join(str(v) for v in rw) + "\n")
-        with open(os.path.join(out_dir, f"Lines_dpt_{d}.txt"), "w") as f:
-            for k, name in enumerate(names):
-                f.write(f"{k + 1}\t{name}\t{1 if k < n_t1 else 2}\n")
 
         # Current staff: preferences (Table 20) and characteristics (Table 17)
         wp = ex[f"Department {d} - Preferences"]
