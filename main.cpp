@@ -14,6 +14,8 @@
 #include <time.h>
 #include <assert.h>
 #include <string>
+#include <vector>
+#include <map>
 
 /*  DMB Group 3 - changes to the course template (Prof. Vanhoucke, J. Snauwaert).
     Every change is marked with "FIX G3" and a number:
@@ -24,7 +26,11 @@
               the free shift is 0, so every run of days off counted as a violation).
     FIX G3-4  min/max assignments were int * float (truncated); now rounded.
     FIX G3-5  comment of add_nurse_to_day_shift listed the wrong codes.
-    FIX G3-6  department can be given on the command line: ./roster B          */
+    FIX G3-6  department can be given on the command line: ./roster B
+
+    Additions DMB Group 3 (Case E, Giano's assignment procedure):
+    ./roster A assign   runs the assignment procedure instead of the monthly roster
+    STEP 0  budget per nurse type x line of work (unit: 1 line = 1 full-time nurse, employment rate 1.00)  */
 
 #define NURSES 100
 #define DAYS 30
@@ -501,6 +507,80 @@ void evaluate_solution()
     fclose(output);
 }
 
+/* ===================================================================================
+   CASE E - GIANO'S ASSIGNMENT PROCEDURE (DMB Group 3)
+   =================================================================================== */
+
+/** One budget component: nurse type x line of work (the shift type is the first letter of the line) */
+struct BudgetComponent
+{
+    int type;                   ///< nurse type (1 or 2)
+    std::string line;           ///< line of work, e.g. "E1", "L6", "N3"
+    char shift_type;            ///< 'E', 'L' or 'N'
+    std::vector<int> pattern;   ///< 28-day pattern (codes as in the cyclic roster file: 0 = off, 1..3 = shift)
+    double budget;              ///< required: number of lines (1 line = 1 full-time nurse)
+    double assigned;            ///< filled so far: sum of the employment rates of the assigned nurses
+};
+std::vector<BudgetComponent> budget;
+
+/**
+ STEP 0. Decompose the FTE budget of Case D into a budget per nurse type, line of work and shift type.
+ Reads files/Lines_dpt_X.txt (row, line, type) and files/Cyclic_roster_dpt_X.txt (one 28-day pattern per row).
+ Writes files/Budget_dpt_X.txt.
+ */
+void step0_budget()
+{
+    budget.clear();
+    std::map<std::pair<int, std::string>, int> index;   ///< (type, line) -> position in budget
+
+    /// Cyclic roster: number of lines, then 28 codes per line
+    strcpy(filename, "files/Cyclic_roster_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
+    input = fopen(filename, "r");
+    if (input == NULL) { printf("Cannot open %s\n", filename); exit(1); }
+    int n_lines;
+    fscanf(input, "%d", &n_lines);
+    std::vector<std::vector<int> > patterns(n_lines, std::vector<int>(number_days));
+    for (k = 0; k < n_lines; k++)
+        for (i = 0; i < number_days; i++)
+            fscanf(input, "%d", &patterns[k][i]);
+    fclose(input);
+
+    /// Lines: row number, line of work, nurse type
+    strcpy(filename, "files/Lines_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
+    input = fopen(filename, "r");
+    if (input == NULL) { printf("Cannot open %s\n", filename); exit(1); }
+    int row, type;  char line[10];
+    for (k = 0; k < n_lines; k++)
+    {
+        fscanf(input, "%d %9s %d", &row, line, &type);
+        std::pair<int, std::string> key(type, std::string(line));
+        if (index.find(key) == index.end())
+        {
+            BudgetComponent b;
+            b.type = type;  b.line = line;  b.shift_type = line[0];
+            b.pattern = patterns[row - 1];  b.budget = 0;  b.assigned = 0;
+            index[key] = (int) budget.size();
+            budget.push_back(b);
+        }
+        budget[index[key]].budget += 1;   ///< every row of the cyclic roster is one line = one full-time nurse
+    }
+    fclose(input);
+
+    /// Output
+    strcpy(filename, "files/Budget_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
+    output = fopen(filename, "w");
+    fprintf(output, "type\tline\tshift\tbudget\n");
+    double total[3] = {0, 0, 0};
+    for (size_t b = 0; b < budget.size(); b++)
+    {
+        fprintf(output, "%d\t%s\t%c\t%.2f\n", budget[b].type, budget[b].line.c_str(), budget[b].shift_type, budget[b].budget);
+        total[budget[b].type] += budget[b].budget;
+    }
+    fclose(output);
+    printf("Department %s - step 0: %d budget components, type 1 = %.2f, type 2 = %.2f lines\n",
+           department, (int) budget.size(), total[1], total[2]);
+}
+
 /**
  Write your own procedure to construct a monthly nurse roster
  */
@@ -536,6 +616,13 @@ int main (int argc, char * const argv[])
     if (argc > 1) strncpy(department, argv[1], 9);   /// FIX G3-6: ./roster B
     
     
+    
+    /** CASE E: Giano's assignment procedure (./roster A assign) */
+    if ((argc > 2) && (strcmp(argv[2], "assign") == 0))
+    {
+        step0_budget();
+        return 0;
+    }
     
     /** INITIALISATION */
     seed = (int)1000;               ///< Initialisation of the seed
