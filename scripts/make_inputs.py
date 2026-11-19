@@ -1,19 +1,21 @@
 """Build the input files for main.cpp (Case E) from our final Excel and the case exhibits.
 
 Usage:
-    python3 scripts/make_inputs.py <DMB_Groep3_Model.xlsx> <Tables_exhibits.xlsx> [out_dir=files]
+    python3 scripts/make_inputs.py <DMB_Groep3_Model.xlsx> <Tables_exhibits.xlsx> [out_dir=data/input]
 
 Sources (nothing is typed in by hand, except the proposed constraints below):
     C_Output          number of shifts, duration, start times (Case C)
-    D_Input           staffing requirement per shift after the 25% buffer (Case D)
+    D_Input           minimum staffing per shift (Case C) and the cyclical requirement after the 25% buffer (Case D)
     D_Output_A..D     anonymous cyclic roster, 28 days, codes 0 = off, 1/2/3 = shifts by start time
     D_Output_CaseE    per line of work: weekly pattern and number of type 1 / type 2 nurses per department
     Tables_exhibits   Table 20 (preferences, employment rate, nurse type) and Table 17 (cyclical preferences)
 
 Output per department X:
-    Shift_system_dpt_X.txt   template format
-    Cyclic_roster_dpt_X.txt  template format (one row per line of work = per nurse)
-    Constraints_dpt_X.txt    template format, PROPOSED values (see CONSTRAINTS)
+    Shift_system_dpt_X.txt   template format; requirement = MINIMUM coverage (Case C): the monthly roster must meet it
+    Cyclic_coverage_dpt_X.txt cyclical coverage requirement (after the 25% buffer, Case D): the level of the cyclic roster
+    Cyclic_roster_lines_dpt_X.txt  anonymous cyclic roster of Case D (one row per line); for reference only.
+                             src/main.cpp (./roster X assign) writes Cyclic_roster_dpt_X.txt with one row per nurse
+    Constraints_dpt_X.txt    template format (see CONSTRAINTS)
     Lines_dpt_X.txt          per line of work: name, shift type, weekly pattern Mon-Sun (7 codes),
                              number of type 1 and type 2 nurses (copied from D_Output_CaseE)
     Nurses_dpt_X.txt         current staff in Personnel format (number, 28x5 preferences, employment, type),
@@ -29,13 +31,15 @@ import openpyxl
 DEPTS = "ABCD"
 DAYS = 28
 
-# PROPOSED values, still to be approved by the group. Only "max 6 working days" comes from the case text.
-# Assignments over 28 days: our S3 lines have 16 working days; the template scales min/max by employment rate.
+# Agreed values. Only "max 6 working days" comes from the case text.
+# Assignments over 28 days; the template scales min/max by employment rate.
 CONSTRAINTS = {
-    "assignments": (0, 16),
+    # 12 = strictest minimum feasible for every nurse given Table 20 leave (301D001); 18 = about 40 h per week
+    # (feedback prof 19 Nov 2026: "Case E: +-40 hrs workweek"): 40 h x 4 weeks / 9 h = 17.8 -> 18 shifts per 28 days
+    "assignments": (12, 18),
     "consecutive_work": (1, 6),
     "consecutive_per_shift": (1, 6),
-    "assignments_per_shift": (0, 16),
+    "assignments_per_shift": (0, 18),
     "identical_weekend": "NO",
 }
 
@@ -69,10 +73,11 @@ def main(model_path, exhibits_path, out_dir):
     # Requirements after buffer (Case D)
     d_in = wb["D_Input"]
     r = find_row(d_in, "Department")
-    req = {}
+    req, req_min = {}, {}
     for k in range(4):
         vals = row_values(d_in, r + 1 + k, 1 + 2 * n_shifts)
-        req[vals[0]] = vals[1 + n_shifts:1 + 2 * n_shifts]
+        req_min[vals[0]] = vals[1:1 + n_shifts]               # Case C, before buffer
+        req[vals[0]] = vals[1 + n_shifts:1 + 2 * n_shifts]    # after 25% buffer
 
     # Lines of work with their weekly pattern and nurses per type (D_Output_CaseE)
     ce = wb["D_Output_CaseE"]
@@ -89,6 +94,20 @@ def main(model_path, exhibits_path, out_dir):
                       {d: (ce.cell(rr, t1_col[d]).value or 0, ce.cell(rr, t1_col[d] + 1).value or 0) for d in DEPTS}))
         rr += 1
 
+    # Wage per 9-hour shift (table 9.16, via D_Input) and budget per department (Case B, chosen variant)
+    r = find_row(d_in, "Key")
+    with open(os.path.join(out_dir, "Wages_table_9_16.csv"), "w") as f:
+        f.write("type,shift,week,weekend\n")
+        for k in range(6):
+            key, typ, sh, _, wk, we = row_values(d_in, r + 1 + k, 6)
+            f.write(f"{typ},{sh},{wk},{we}\n")
+    r = find_row(d_in, "Chosen budget per department")
+    b = row_values(d_in, r, 6)
+    with open(os.path.join(out_dir, "Budget_case_B.csv"), "w") as f:
+        f.write("dept,budget\n")
+        for i, d in enumerate(DEPTS):
+            f.write(f"{d},{b[1 + i]}\n")
+
     c_ = CONSTRAINTS
     for i, d in enumerate(DEPTS):
         # Shift_system
@@ -97,7 +116,9 @@ def main(model_path, exhibits_path, out_dir):
             for k in range(n_shifts):
                 f.write(f"{starts[k][i]}\n")
             for k in range(n_shifts):
-                f.write(f"{req[d][k]}\n")
+                f.write(f"{req_min[d][k]}\n")
+        with open(os.path.join(out_dir, f"Cyclic_coverage_dpt_{d}.txt"), "w") as f:
+            f.write("\t".join(str(v) for v in req[d]) + "\n")
 
         # Lines of work: name, shift, weekly pattern, nurses per type
         with open(os.path.join(out_dir, f"Lines_dpt_{d}.txt"), "w") as f:
@@ -115,7 +136,7 @@ def main(model_path, exhibits_path, out_dir):
         weeks = Counter(tuple(w) for _, _, w, pd in lines for _ in range(sum(pd[d])))
         assert Counter(tuple(rw[:7]) for rw in rows) == weeks, f"D_Output_{d} does not match D_Output_CaseE"
         assert all(rw[:7] == rw[7:14] == rw[14:21] == rw[21:28] for rw in rows), "roster is not weekly cyclic"
-        with open(os.path.join(out_dir, f"Cyclic_roster_dpt_{d}.txt"), "w") as f:
+        with open(os.path.join(out_dir, f"Cyclic_roster_lines_dpt_{d}.txt"), "w") as f:
             f.write(f"{n}\n")
             for rw in rows:
                 f.write("\t".join(str(v) for v in rw) + "\n")
@@ -154,10 +175,10 @@ def main(model_path, exhibits_path, out_dir):
             f.write(c_["identical_weekend"] + "\n")
 
         print(f"Dept {d}: {n} lines ({n_t1} type 1), {len(nurses)} current nurses, "
-              f"requirement after buffer {req[d]}")
+              f"minimum {req_min[d]}, cyclical (after buffer) {req[d]}")
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "files")
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "data/input")

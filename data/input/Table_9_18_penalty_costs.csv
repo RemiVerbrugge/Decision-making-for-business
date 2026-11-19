@@ -1,0 +1,7 @@
+objective,penalty_cost,note
+Satisfy the minimum coverage requirements,100,per missing nurse per shift
+Comply with nurses' wishes and requests,1-9,1 = strong desired assignment; 5 = indifferent; 9 = strong aversion (Table 20)
+Comply with requested leave days,100,100 = all assignments are strongly averted (Table 20)
+Minimize the surplus number of nurses,20,per nurse above the minimum
+Comply with the cyclical roster,to be decided,left to the scheduler (case 6.4)
+Fairness,5,deviation from the postulated number of shifts according to the degree of employment

@@ -1,0 +1,4 @@
+variant	hires	hired_FTE	open_FTE	above_budget	below_budget	components_short
+LITERAL	44	44.00	35.25	9.50	0.00	0
+CONTRACT	44	37.50	35.25	3.00	0.00	0
+ROUND	35	35.00	35.25	2.75	2.25	9

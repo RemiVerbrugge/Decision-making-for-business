@@ -1,10 +1,8 @@
-# build output
-roster
-roster.exe
+# build output (compile with: g++ -std=c++17 -O2 src/main.cpp -o build/roster)
+build/
 *.o
+# editor / OS / Python
 .DS_Store
 .vscode/
-# results of a run (regenerate with ./roster A ... D)
-files/Monthly_Roster_dpt_*.txt
-files/Violations_dpt_*.txt
+.ipynb_checkpoints/
 __pycache__/
