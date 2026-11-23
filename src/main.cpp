@@ -628,7 +628,8 @@ struct Nurse
 std::vector<Nurse> nurses;
 
 /** Penalties of STEP 1. 10 and 5 are given in the case; 1 per day is our choice ("small penalty"). */
-const int PEN_CANNOT = 10, PEN_NOT_PREFERRED = 5, PEN_DAY = 1, MAX_SCORE = 10;
+const int PEN_CANNOT = 10, PEN_NOT_PREFERRED = 5, MAX_SCORE = 10;
+int PEN_DAY = 1;   ///< our value for the "small penalty" per day conflict (case gives none); sensitivity: "penday=N" on the command line
 
 int shift_index(char c) { return (c == 'E') ? 0 : (c == 'L') ? 1 : 2; }
 
@@ -1548,6 +1549,7 @@ int main (int argc, char * const argv[])
     if (improve) { DIR_MONTHLY = DIR_STEP6;  if (argc > 3) LAMBDA = atof(argv[3]); }
     for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "rest6") == 0) REST_11H = false;   ///< sensitivity: case text (late -> early allowed)
     for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "week40") == 0) { WEEK_HOURS = 40.0;  POSTULATED = WEEK_HOURS * 4 / 9; }
+    for (int a = 2; a < argc; a++)  if (strncmp(argv[a], "penday=", 7) == 0) PEN_DAY = atoi(argv[a] + 7);   ///< sensitivity step 1
     bool use_plan = false;   ///< ./roster A assign 4 plan: hires of the integrated model (Hire_plan_dpt_X.txt) instead of CONTRACT
     for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "plan") == 0) use_plan = true;
     
