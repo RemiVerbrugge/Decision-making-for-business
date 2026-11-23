@@ -35,11 +35,12 @@ DAYS = 28
 # Assignments over 28 days; the template scales min/max by employment rate.
 CONSTRAINTS = {
     # 12 = strictest minimum feasible for every nurse given Table 20 leave (301D001); 18 = about 40 h per week
-    # (feedback prof 19 Nov 2026: "Case E: +-40 hrs workweek"): 40 h x 4 weeks / 9 h = 17.8 -> 18 shifts per 28 days
-    "assignments": (12, 18),
+    # 38 h full-time week (Belgian care sector, 1 FTE in Case D): 38 h x 4 weeks / 9 h = 16.9 -> 17 shifts per 28 days
+    # (sensitivity 40 h = 18 shifts, the prof's "+-40 hrs workweek", via ./roster X ... week40)
+    "assignments": (12, 17),
     "consecutive_work": (1, 6),
     "consecutive_per_shift": (1, 6),
-    "assignments_per_shift": (0, 18),
+    "assignments_per_shift": (0, 17),
     "identical_weekend": "NO",
 }
 

@@ -1,6 +1,6 @@
 component	amount	weight	penalty
-preferences incl. leave (Table 20)	3790	1	3790
-surplus nurses above minimum	20	20	400
-days differing from cyclic roster	494	1.0	494.0
-fairness |shifts - 17.8 x rate|	225.33	5	1126.7
-total			5810.7
+preferences incl. leave (Table 20)	3571	1	3571
+surplus nurses above minimum	0	20	0
+days differing from cyclic roster	519	1.0	519.0
+fairness |shifts - 16.9 x rate|	138.89	5	694.4
+total			4784.4

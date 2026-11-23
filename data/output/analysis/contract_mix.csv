@@ -1,0 +1,13 @@
+variant,dept,hires,hired FTE,solver,penalty 9.18,contract / year,budget B,shift-days below minimum after call-in (%),call-ins per month
+full-time only,A,31,31.0,Optimization terminated successfully,7438,2073448,2445413,0.0,64.9
+full-time only,B,13,13.0,Optimization terminated successfully,3940,1295431,1548530,0.02,37.7
+full-time only,C,3,3.0,Optimization terminated successfully,3176,1136867,1281042,0.04,28.2
+full-time only,D,14,14.0,Optimization terminated successfully,5781,1899942,2574350,0.0,57.8
+no half-time (1.00 / 0.75),A,34,30.25,Optimization terminated successfully,7778,2049041,2445413,0.0,64.5
+no half-time (1.00 / 0.75),B,15,12.25,Optimization terminated successfully,4158,1271362,1548530,0.0,37.8
+no half-time (1.00 / 0.75),C,3,3.0,Optimization terminated successfully,3176,1136867,1281042,0.04,28.2
+no half-time (1.00 / 0.75),D,16,13.5,Time limit reached,5978,1883927,2574350,0.0,57.6
+free (1.00 / 0.75 / 0.50) = base,A,37,30.0,Optimization terminated successfully,8218,2040076,2445413,0.0,64.4
+free (1.00 / 0.75 / 0.50) = base,B,19,12.25,Optimization terminated successfully,4784,1247692,1548530,0.0,38.2
+free (1.00 / 0.75 / 0.50) = base,C,3,3.0,Optimization terminated successfully,3176,1136867,1281042,0.04,28.2
+free (1.00 / 0.75 / 0.50) = base,D,19,13.25,Time limit reached,6453,1876957,2574350,0.0,56.9

@@ -32,7 +32,8 @@
     FIX G3-7  input and output in data/input and data/output/<step>/ instead of one folder files/
 
     Additions DMB Group 3 (Case E, Giano's assignment procedure):
-    ./roster A assign [N]   runs the assignment procedure (steps 0..N, default 4) instead of the monthly roster
+    ./roster A assign [N] [plan]  runs the assignment procedure (steps 0..N, default 4) instead of the monthly roster;
+                            "plan": step 3 uses the hires of our integrated model (Hire_plan_dpt_X.txt) = our advice
     STEP 0  budget per nurse type x line of work (unit: 1 line = 1 full-time nurse, employment rate 1.00)
     STEP 1  preference score per nurse x budget component (Table 17); assign best matches, score <= 10
             run in two variants: LITERAL (case text) and FIT (chosen; on equal score prefer a component
@@ -41,15 +42,23 @@
     STEP 3  hire nurses for the open budget, three variants:
             LITERAL   full-time hires until every component is satisfied (case text, no rate given)
             CONTRACT  full-time for every full open place, one part-time for the rest with the smallest rate
-                      of Table 17 (0.50 / 0.75 / 1.00) that covers it   <- chosen
+                      of Table 17 (0.50 / 0.75 / 1.00) that covers it   <- chosen within Giano's procedure
             ROUND     full-time hires only where at least 0.50 is open (rounding)
+            PLAN      (with "plan") the number, type and rate of the hires come from the integrated hiring + rostering
+                      model (scripts/exact_roster.py, write_hire_plan: current staff + 25% buffer); each hire is placed
+                      on the open line of her type with the most open budget   <- our advice, final roster
             Firing: only needed if nurses are left after step 2 (staff above budget).
-    STEP 5  monthly roster with the vertical rostering approach of the hospital: ./roster A (procedure())
-    STEP 6  improvement with a horizontal phase and a vertical exchange (table 9.18): ./roster A improve [lambda]
     STEP 4  write the template input for the monthly roster: Personnel_dpt_X.txt and Cyclic_roster_dpt_X.txt,
             one row per nurse (current + hired), in the same order. Hired nurses get preference 5 everywhere.
-    Constraints: 12-16 assignments per 28 days (scaled by employment rate), 1-6 consecutive working days,
-            1-6 consecutive per shift type, 0-16 per shift type, no identical weekends.  */
+    STEP 5  monthly roster with the vertical rostering approach of the hospital: ./roster A (procedure())
+    STEP 6  improvement with a horizontal phase and a vertical exchange (table 9.18): ./roster A improve [lambda]
+    Rest time: no early/late after a night (case) and no early after a late (11 h rest, Belgian law, group
+            decision 21/11); add "rest6" on the command line for the case text only.
+    Constraints: 12-17 assignments per 28 days (scaled by employment rate; 17 = a 38 h week, as 1 FTE in Case D),
+            1-6 consecutive working days, 1-6 consecutive per shift type, 0-17 per shift type, no identical weekends.
+            Sensitivity "week40" on the command line: 40 h week (prof: "+-40 hrs"), 12-18 shifts.  */
+
+double WEEK_HOURS = 38.0;   ///< DMB Group 3: full-time week, 38 h (Belgian care sector, 1 FTE in Case D); "week40" = 40 h (prof: +-40)
 
 #define NURSES 100
 #define DAYS 30
@@ -321,6 +330,7 @@ void read_monthly_roster_rules()
         
         /// Read the min/max number of assignments over the complete scheduling period
         fscanf(input, "%d %d", &min_ass[k], &max_ass[k]);
+        if (WEEK_HOURS > 38.5) max_ass[k] = (int) lround(WEEK_HOURS * 4 / 9);   ///< sensitivity "week40": 18 instead of 17
         /// Calculate the proportional number of assignments according to the percentage of employment
         /// FIX G3-4: round instead of truncating int * float
         min_ass[k] = (int) lround(min_ass[k] * nurse_percent_employment[k]);
@@ -897,15 +907,61 @@ std::vector<Hire> step3_hire(int variant)
 }
 
 /**
+ STEP 3 PLAN (our advice, DMB Group 3). The number of hires does not come from Giano's budget but from the integrated
+ model (scripts/exact_roster.py, write_hire_plan): current staff + as few hires as possible such that the minimum
+ coverage + 25% buffer and 2 type 1 nurses per shift can be met. File step3_hiring/Hire_plan_dpt_X.txt, one line per
+ hire: "type employment". Each hire (largest contract first) gets the open line of her type with the most open budget
+ (ties: first line), so the lines that stay open are spread over the shifts. If no line of her type is open, she gets
+ the line of her type that is least over budget. The vertical approach (step 5) then closes the remaining gaps.
+ */
+std::vector<Hire> step3_plan()
+{
+    std::vector<Hire> hires;
+    strcpy(filename, DIR_STEP3);  strcat(filename, "Hire_plan_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
+    FILE *f = fopen(filename, "r");
+    if (f == NULL) { printf("Cannot open %s (run write_hire_plan in scripts/exact_roster.py first)\n", filename);  exit(1); }
+    std::vector<std::pair<int, double> > plan;
+    int t;  double e;
+    while (fscanf(f, "%d %lf", &t, &e) == 2)  plan.push_back(std::make_pair(t, e));
+    fclose(f);
+    std::stable_sort(plan.begin(), plan.end(), [](const std::pair<int, double> &x, const std::pair<int, double> &y)
+                     { return x.second > y.second; });
+
+    int next = 0;
+    for (size_t n = 0; n < nurses.size(); n++)
+    {
+        int seq = atoi(nurses[n].number.substr(4).c_str());
+        if (seq > next) next = seq;
+    }
+    std::vector<double> filled(budget.size());
+    for (size_t b = 0; b < budget.size(); b++)  filled[b] = budget[b].assigned;
+    for (size_t h = 0; h < plan.size(); h++)
+    {
+        int best = -1;
+        for (size_t b = 0; b < budget.size(); b++)
+            if (budget[b].type == plan[h].first &&
+                (best < 0 || budget[b].budget - filled[b] > budget[best].budget - filled[best] + 1e-9))  best = (int) b;
+        if (best < 0) { printf("No line of type %d in department %s\n", plan[h].first, department);  exit(1); }
+        filled[best] += plan[h].second;
+        char num[32];
+        snprintf(num, sizeof(num), "30%d%s%03d", plan[h].first, department, ++next);
+        Hire x;  x.number = num;  x.type = plan[h].first;  x.employment = plan[h].second;  x.component = best;
+        hires.push_back(x);
+    }
+    return hires;
+}
+
+/**
  Run the three variants of step 3, write the hires of each variant and a comparison, and write the final
  assignment (current nurses + hires of the chosen variant) to step3_hiring/Assignment_final_dpt_X.txt.
  */
-void step3_compare_and_write()
+void step3_compare_and_write(bool use_plan)
 {
-    const char *names[3] = {"LITERAL", "CONTRACT", "ROUND"};
-    const char *suffix[3] = {"_literal", "_contract", "_round"};
+    const char *names[4] = {"LITERAL", "CONTRACT", "ROUND", "PLAN"};
+    const char *suffix[4] = {"_literal", "_contract", "_round", "_plan"};
     const double EPS = 1e-9;
-    const int CHOSEN = 1;
+    const int CHOSEN = use_plan ? 3 : 1;
+    const int n_variants = use_plan ? 4 : 3;
 
     strcpy(filename, DIR_STEP3);  strcat(filename, "Step3_comparison_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
     FILE *cmp = fopen(filename, "w");
@@ -915,9 +971,9 @@ void step3_compare_and_write()
     for (size_t b = 0; b < budget.size(); b++)  if (budget[b].budget - budget[b].assigned > EPS)  open_total += budget[b].budget - budget[b].assigned;
 
     chosen_hires.clear();
-    for (int v = 0; v < 3; v++)
+    for (int v = 0; v < n_variants; v++)
     {
-        std::vector<Hire> hires = step3_hire(v);
+        std::vector<Hire> hires = (v == 3) ? step3_plan() : step3_hire(v);
         std::vector<double> filled(budget.size());
         for (size_t b = 0; b < budget.size(); b++)  filled[b] = budget[b].assigned;
         double fte = 0;
@@ -1034,8 +1090,8 @@ void step4_write_template_input()
 
 const int FREE = 4, EARLY = 0, LATE = 2, NIGHT = 3;
 const int TYPE1_MIN = 1;   ///< minimum type 1 nurses per shift before buffer (Case D: 1 before, 2 after the buffer)
-bool REST_11H = false;      ///< base = case text (only night -> early/late forbidden). Sensitivity "./roster A improve 1 rest11":
-                            ///< also forbid late -> early (6 h rest; Belgian law KB 12/06/1987 requires 11 h).
+bool REST_11H = true;       ///< base (group decision 21/11): also no early after a late (late ends 24:00, early starts 06:00 =
+                            ///< 6 h rest; Belgian law KB 12/06/1987 requires 11 h). Sensitivity "rest6": case text only.
 int changes_leave, changes_parttime, changes_removed, changes_added;   ///< counters for the summary
 
 bool is_weekend(int d) { return (d % 7 == 5) || (d % 7 == 6); }       ///< day 0 = Monday (weekend = 7: first Sunday on day 7)
@@ -1166,19 +1222,18 @@ void procedure()
    the vertical exchange phase consists of swapping assignments between nurses", taking all quality
    measures into account. Quality = penalty costs of table 9.18 (exhibit 5):
      minimum coverage 100 per missing nurse (kept hard), wishes 1-9 and leave 100 (Table 20 scores),
-     surplus above the minimum 20 per nurse, fairness 5 per shift away from 17.8 x employment rate (40 h/week),
+     surplus above the minimum 20 per nurse, fairness 5 per shift away from 16.9 x employment rate (38 h/week),
      compliance with the cyclical roster: "to be decided" -> LAMBDA per day that differs (command line).
    Moves (first improvement, repeated until no move improves):
      H1  one nurse, one day: other shift or day off / work instead of day off
      H2  one nurse: move a working day to a day off (same or other shift)
      V   one day, two nurses: swap their assignments
-   Every move keeps all hard rules of step 5 (availability, rest, max 6 days in a row, 12-16 shifts,
+   Every move keeps all hard rules of step 5 (availability, rest (incl. 11 h), max 6 days in a row, 12-17 shifts,
    minimum coverage, minimum type 1).
    =================================================================================== */
 
 const double W_SURPLUS = 20.0, W_FAIR = 5.0;   ///< table 9.18
-const double POSTULATED = 40.0 * 4 / 9;          ///< postulated shifts per 28 days for a full-time nurse: +-40 h per week
-                                                ///< (feedback prof 19 Nov 2026) = 17.8 shifts of 9 h
+double POSTULATED = WEEK_HOURS * 4 / 9;          ///< postulated shifts per 28 days for a full-time nurse: 16.9 shifts of 9 h (38 h)
 double LAMBDA = 1.0;                            ///< compliance with the cyclical roster ("to be decided")
 int cnt[DAYS][SHIFTS], cnt1[DAYS][SHIFTS];      ///< scheduled nurses / type 1 nurses per day and shift
 
@@ -1359,7 +1414,34 @@ void step6_improve()
                     set_code(n, d, FREE);
                 }
             }
-            if (best_d < 0) break;
+            if (best_d < 0)   ///< no single shift fits (e.g. a nurse with many leave days): also change a neighbouring shift
+            {
+                int best_e = -1, best_ce = -1;
+                for (int d = 0; d < number_days; d++)
+                {
+                    if (works(n, d)) continue;
+                    for (int e = d - 1; e <= d + 1; e += 2)
+                    {
+                        if (e < 0 || e >= number_days || !works(n, e)) continue;
+                        int old_e = monthly_roster[n][e];
+                        for (int k = 0; k < 3; k++)
+                            for (int ke = 0; ke < 3; ke++)
+                            {
+                                if (codes[ke] == old_e) continue;
+                                double before = nurse_penalty(n) + surplus_penalty(d) + surplus_penalty(e);
+                                set_code(n, d, codes[k]);  set_code(n, e, codes[ke]);
+                                if (nurse_ok_rules(n) && day_ok(e))
+                                {
+                                    double delta = nurse_penalty(n) + surplus_penalty(d) + surplus_penalty(e) - before;
+                                    if (delta < best) { best = delta;  best_d = d;  best_c = codes[k];  best_e = e;  best_ce = codes[ke]; }
+                                }
+                                set_code(n, e, old_e);  set_code(n, d, FREE);
+                            }
+                    }
+                }
+                if (best_d < 0) break;
+                set_code(n, best_e, best_ce);
+            }
             set_code(n, best_d, best_c);  repaired++;
         }
 
@@ -1430,7 +1512,7 @@ void step6_improve()
     fprintf(output, "preferences incl. leave (Table 20)\t%.0f\t1\t%.0f\n", a, a);
     fprintf(output, "surplus nurses above minimum\t%.0f\t%.0f\t%.0f\n", b, W_SURPLUS, W_SURPLUS * b);
     fprintf(output, "days differing from cyclic roster\t%.0f\t%.1f\t%.1f\n", c, LAMBDA, LAMBDA * c);
-    fprintf(output, "fairness |shifts - 17.8 x rate|\t%.2f\t%.0f\t%.1f\n", e, W_FAIR, W_FAIR * e);
+    fprintf(output, "fairness |shifts - %.1f x rate|\t%.2f\t%.0f\t%.1f\n", POSTULATED, e, W_FAIR, W_FAIR * e);
     fprintf(output, "total\t\t\t%.1f\n", end);
     fclose(output);
 }
@@ -1464,7 +1546,10 @@ int main (int argc, char * const argv[])
     /** STEP 6: ./roster A improve [lambda]  -> vertical approach (step 5) + improvement, output in DIR_STEP6 */
     bool improve = (argc > 2) && (strcmp(argv[2], "improve") == 0);
     if (improve) { DIR_MONTHLY = DIR_STEP6;  if (argc > 3) LAMBDA = atof(argv[3]); }
-    for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "rest11") == 0) REST_11H = true;   ///< sensitivity: 11 h rest
+    for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "rest6") == 0) REST_11H = false;   ///< sensitivity: case text (late -> early allowed)
+    for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "week40") == 0) { WEEK_HOURS = 40.0;  POSTULATED = WEEK_HOURS * 4 / 9; }
+    bool use_plan = false;   ///< ./roster A assign 4 plan: hires of the integrated model (Hire_plan_dpt_X.txt) instead of CONTRACT
+    for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "plan") == 0) use_plan = true;
     
     /** CASE E: Giano's assignment procedure (./roster A assign [last step]) */
     if ((argc > 2) && (strcmp(argv[2], "assign") == 0))
@@ -1479,7 +1564,7 @@ int main (int argc, char * const argv[])
             step1_assign_preferred(true, "FIT", "");                 ///< chosen variant, input for step 2
         }
         if (last >= 2) step2_assign_remaining();
-        if (last >= 3) step3_compare_and_write();
+        if (last >= 3) step3_compare_and_write(use_plan);
         if (last >= 4) step4_write_template_input();
         return 0;
     }

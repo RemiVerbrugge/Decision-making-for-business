@@ -1,0 +1,13 @@
+week (h),max shifts,dept,hires,hired FTE,solver,penalty 9.18,below min / above max,contract / year,budget B,shift-days below minimum after call-in (%),call-ins per month
+36,16,A,38,34.0,Optimization terminated successfully,8500,0 / 0,2058208,2445413,0.0,64.6
+36,16,B,16,14.5,Optimization terminated successfully,4477,0 / 0,1271974,1548530,0.0,37.2
+36,16,C,4,3.75,Time limit reached,3387,0 / 0,1101306,1281042,0.01,26.8
+36,16,D,18,16.75,Optimization terminated successfully,6620,0 / 0,1888251,2574350,0.0,54.2
+40,18,A,32,27.0,Optimization terminated successfully,7460,0 / 0,2046375,2445413,0.0,64.8
+40,18,B,13,10.75,Optimization terminated successfully,3884,0 / 0,1288970,1548530,0.0,37.8
+40,18,C,3,3.0,Optimization terminated successfully,3366,0 / 0,1193087,1281042,0.03,29.0
+40,18,D,14,11.0,Optimization terminated successfully,5689,0 / 0,1899202,2574350,0.0,57.4
+38,17,A,37,30.0,Optimization terminated successfully,8218,0 / 0,2040076,2445413,0.0,64.4
+38,17,B,19,12.25,Optimization terminated successfully,4784,0 / 0,1247692,1548530,0.0,38.2
+38,17,C,3,3.0,Optimization terminated successfully,3176,0 / 0,1136867,1281042,0.04,28.2
+38,17,D,19,13.25,Time limit reached,6453,0 / 0,1876957,2574350,0.0,56.9

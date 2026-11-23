@@ -32,14 +32,6 @@ nurse	type	employment	line	status
 302C031	2	0.75	L3	current
 302C032	2	1.00	E7	current
 302C033	2	1.00	E3	current
-301C034	1	0.50	L2	hired
-301C035	1	1.00	L3	hired
-301C036	1	1.00	L6	hired
-301C037	1	1.00	N1	hired
-301C038	1	0.50	N5	hired
-301C039	1	1.00	N7	hired
-302C040	2	1.00	E5	hired
-302C041	2	0.50	E6	hired
-302C042	2	0.50	L1	hired
-302C043	2	0.50	N2	hired
-302C044	2	0.50	N6	hired
+301C034	1	1.00	L3	hired
+301C035	1	1.00	L6	hired
+301C036	1	1.00	N1	hired

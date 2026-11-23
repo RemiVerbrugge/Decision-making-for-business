@@ -7,13 +7,14 @@ Used next to the C++ code of the case procedure, as a benchmark and for our own 
 
 Model (one department, 28 days, shifts s = E, L, N; x[n,d,s] = 1 if nurse n works shift s on day d):
   hard   at most one shift per day; leave (preference 100) is never scheduled
-         rest time: no early/late after a night (case); sensitivity rest_11h=True: also no early after a late
-         (11 h rest, KB 12/06/1987)
+         rest time: no early/late after a night (case) and no early after a late: 11 h rest (Belgian law,
+         KB 12/06/1987; group decision 21/11). Sensitivity rest_11h=False: case text only (late -> early allowed)
          at most 6 working days in every 7 consecutive days (case: at most six working days a week)
          minimum coverage per shift (Case C) and at least TYPE1_MIN type 1 nurses per shift
-         12-18 shifts per 28 days, scaled by the employment rate (18 = about 40 h per week, feedback prof)
+         12-17 shifts per 28 days, scaled by the employment rate (17 = a 38 h week, the Belgian full-time week and
+         1 FTE in Case D; sensitivity 40 h = 18 shifts, the prof's "+-40 hrs workweek")
   objective = penalty costs of table 9.18 (exhibit 5): wishes and leave = Table 20 scores (leave is also hard),
-         surplus above the minimum 20 per nurse, fairness 5 per shift away from 17.8 x employment rate,
+         surplus above the minimum 20 per nurse, fairness 5 per shift away from 16.9 x employment rate (38 h),
          compliance with the cyclical roster "to be decided" = lam per day that differs (our policy dial)
 """
 from pathlib import Path
@@ -29,8 +30,15 @@ PREF_COL = {0: 0, 1: 2, 2: 3}         # shift index (E, L, N) -> column in Table
 FREE_COL = 4
 TYPE1_MIN = 1
 W_SURPLUS, W_FAIR = 20, 5            # table 9.18
-POSTULATED = 40 * 4 / 9              # +-40 h per week (feedback prof): 17.8 shifts of 9 h per 28 days
-MIN_F, MAX_F = 12, 18                # agreed bounds (x employment rate)
+WEEK_HOURS = 38                      # full-time week (Belgian care sector, 1 FTE in Case D); sensitivity: 36 / 40 (prof: "+-40 hrs")
+POSTULATED = WEEK_HOURS * 4 / 9      # 16.9 shifts of 9 h per 28 days for a full-time nurse
+MIN_F, MAX_F = 12, 17                # agreed bounds (x employment rate); 17 = round(16.9)
+
+
+def _round(x):
+    """Round half up (as lround in the C++ code), so both codes give the same minimum / maximum per nurse."""
+    import math
+    return int(math.floor(x + 0.5))
 LAMBDA = 1.0                         # compliance with the cyclical roster: "to be decided" (default, see policy dial)
 
 
@@ -97,13 +105,13 @@ def _deviation(staff, X):
     return coefs, const
 
 
-def _build(staff, coverage, n_hire_vars=0, hire_of=None, min_f=MIN_F, max_f=MAX_F, rest_11h=False,
+def _build(staff, coverage, n_hire_vars=0, hire_of=None, min_f=MIN_F, max_f=MAX_F, rest_11h=True,
            type1_min=TYPE1_MIN, w_eff=W_SURPLUS, lam=LAMBDA, w_fair=W_FAIR, extra_obj=None, max_deviation=None):
     N = len(staff)
     X = lambda n, d, s: (n * DAYS + d) * SHIFTS + s
     nx = N * DAYS * SHIFTS
     n_over = DAYS * SHIFTS
-    nf = 2 * N if w_fair else 0          # fairness: work - 17.8 x rate = plus - minus
+    nf = 2 * N if w_fair else 0          # fairness: work - postulated x rate = plus - minus
     nv = nx + n_over + n_hire_vars + nf
     f0 = nx + n_over + n_hire_vars
     c = np.zeros(nv)
@@ -128,7 +136,7 @@ def _build(staff, coverage, n_hire_vars=0, hire_of=None, min_f=MIN_F, max_f=MAX_
         for d in range(DAYS - 6):                # at most 6 working days in 7 consecutive days
             m.add({X(n, d + k, s): 1 for k in range(7) for s in range(SHIFTS)}, 0, 6)
         total = {X(n, d, s): 1 for d in range(DAYS) for s in range(SHIFTS)}
-        lo, hi = round(min_f * st["emp"]), round(max_f * st["emp"])
+        lo, hi = _round(min_f * st["emp"]), _round(max_f * st["emp"])
         if hire_of is not None and hire_of[n] is not None:   # candidate hire: works only if hired
             h = nx + n_over + hire_of[n]
             m.add({**total, h: -hi}, -np.inf, 0)
@@ -181,7 +189,7 @@ def solve_roster(dept, staff=None, coverage="minimum", time_limit=120, **kw):
 
 
 def solve_hiring(dept, coverage="cyclical", max_f=MAX_F, type1_min=2, buffer=None, candidates=((1.0, 1, 8), (1.0, 2, 45), (0.75, 2, 10), (0.5, 2, 10)),
-                 w_hire=10000, time_limit=300, return_roster=False):
+                 w_hire=10000, time_limit=300, return_roster=False, rest_11h=True):
     """Staffing and rostering in one model. Candidates: (employment rate, type, how many) with preference 5 everywhere.
     Objective: hired FTE first (weight w_hire per FTE), then preferences. Coverage = cyclical level and 2 type 1 per
     shift (after the buffer, as Case D and Giano's budget)."""
@@ -203,7 +211,7 @@ def solve_hiring(dept, coverage="cyclical", max_f=MAX_F, type1_min=2, buffer=Non
         cov = cyclical if coverage == "cyclical" else minimum
     extra = {}
     c, m, ub, integ, X, nx, n_over = _build(staff, cov, n_hire_vars=k, hire_of=hire_of, max_f=max_f, type1_min=type1_min,
-                                            w_eff=0.01, lam=0, w_fair=0)
+                                            w_eff=0.01, lam=0, w_fair=0, rest_11h=rest_11h)
     for j in range(k):
         c[nx + n_over + j] = w_hire * staff[n_cur + j]["emp"]
     res = milp(c, constraints=LinearConstraint(m.matrix(), m.lb, m.ub), integrality=integ,
@@ -218,6 +226,18 @@ def solve_hiring(dept, coverage="cyclical", max_f=MAX_F, type1_min=2, buffer=Non
            "status": res.message.split(".")[0]}
     if return_roster:
         return out, roster, [staff[i] for i in keep]
+    return out
+
+
+def write_hire_plan(dept, buffer=0.25, max_f=MAX_F, time_limit=300, folder=Path("data/output/step3_hiring")):
+    """Advised staffing -> input for the C++ pipeline. Runs the integrated model (current staff + as few hires as
+    possible, minimum coverage + buffer) and writes Hire_plan_dpt_X.txt: one line per hire, "type employment".
+    ./build/roster X assign 4 plan places these hires on the open lines of Giano's budget (step 3 PLAN)."""
+    out, roster, staff = solve_hiring(dept, buffer=buffer, max_f=max_f, time_limit=time_limit, return_roster=True)
+    hires = [st for st in staff if st["nurse"].startswith("cand")]
+    hires.sort(key=lambda h: (h["type"], -h["emp"]))
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"Hire_plan_dpt_{dept}.txt").write_text("".join(f"{h['type']}\t{h['emp']:.2f}\n" for h in hires))
     return out
 
 
@@ -243,10 +263,10 @@ def kpis(dept, roster, staff, label, lam=LAMBDA):
             if d + 1 < DAYS and code and r[d + 1]:
                 a, b = code - 1, r[d + 1] - 1
                 rest += a == 2 and b in (0, 1)          # case: no early/late after a night
-                late_early += a == 1 and b == 0         # 6 h rest: allowed by the case, not by KB 1987
+                late_early += a == 1 and b == 0         # 6 h rest: forbidden by KB 1987 (our base rule)
         work = int((r > 0).sum())
-        below_min += work < round(MIN_F * st["emp"])
-        above_max += work > round(MAX_F * st["emp"])
+        below_min += work < _round(MIN_F * st["emp"])
+        above_max += work > _round(MAX_F * st["emp"])
         fair += abs(work - POSTULATED * st["emp"])
         stretch += any((r[d:d + 7] > 0).sum() > 6 for d in range(DAYS - 6))
     req = np.array(minimum)
@@ -260,10 +280,10 @@ def kpis(dept, roster, staff, label, lam=LAMBDA):
             "2 shifts on leave": int(leave),
             "3 shifts above minimum": int(np.maximum(cov - req, 0).sum()),
             "4 deviations from cyclic roster": int(deviation),
-            "5 fairness |shifts - 17.8 x rate|": round(fair, 1),
+            "5 fairness |shifts - postulated x rate|": round(fair, 1),
             "nurses below min / above max": f"{below_min} / {above_max}",
             "rest violations (night -> early/late)": int(rest),
-            "late -> early (6 h rest, info)": int(late_early),
+            "late -> early (6 h rest)": int(late_early),
             ">6 days in 7": int(stretch)}
 
 
@@ -328,7 +348,7 @@ def budget_b():
 
 def personnel_cost(dept, roster, staff):
     """Yearly personnel cost (EUR). Scheduled: the shifts in the roster x table 9.16, x 365/28.
-    Contract: every nurse is paid her contract (17.8 x rate shifts per 28 days) at the average wage of her own shifts."""
+    Contract: every nurse is paid her contract (POSTULATED x rate shifts per 28 days) at the average wage of her own shifts."""
     w = wages()
     sched = contract = 0.0
     for n, st in enumerate(staff):
@@ -361,3 +381,87 @@ def sickness_test(dept, roster, staff, absence=0.0857, runs=500, seed=1):
                     missing += minimum[s] - c
     return {"dept": dept, "shift-days below minimum (%)": round(100 * below / (runs * DAYS * SHIFTS), 1),
             "missing nurses per month": round(missing / runs, 1)}
+
+
+def sickness_test_callin(dept, roster, staff, absence=0.0857, runs=200, seed=1, rest_11h=True, max_calls=2):
+    """Buffer test WITH call-in. The monthly roster schedules the minimum; the buffer sits in the contract hours that are
+    not scheduled (nurses below POSTULATED x rate shifts). Every scheduled shift is lost with probability `absence`; day by day,
+    each shift below the minimum is filled by calling in a nurse who is off that day and may legally work it:
+    no leave (preference < 100), rest time (no E/L after N, no E after L when rest_11h), at most 6 days in 7, at most
+    MAX_F x rate shifts, at most max_calls call-ins per nurse per month (protects the days off of the nurses).
+    Among those, the nurse with the fewest shifts compared with her contract is called first.
+    Returns the shift-days still below the minimum (%) and the call-ins per month."""
+    _, minimum, _ = load(dept)
+    rng = np.random.default_rng(seed)
+    N = len(staff)
+    maxs = [_round(MAX_F * st["emp"]) for st in staff]
+    below = calls = 0
+
+    def ok(r, n, d, code):
+        if r[n, d] or staff[n]["pref"][d * 5 + PREF_COL[code - 1]] >= 100 or (r[n] > 0).sum() >= maxs[n]:
+            return False
+        prev, nxt = (r[n, d - 1] if d else 0), (r[n, d + 1] if d + 1 < DAYS else 0)
+        if prev == 3 and code in (1, 2) or code == 3 and nxt in (1, 2):
+            return False
+        if rest_11h and (prev == 2 and code == 1 or code == 2 and nxt == 1):
+            return False
+        r[n, d] = code
+        bad = any((r[n, a:a + 7] > 0).sum() > 6 for a in range(max(0, d - 6), min(d, DAYS - 7) + 1))
+        r[n, d] = 0
+        return not bad
+
+    for _ in range(runs):
+        r = roster.copy()
+        called = np.zeros(N, dtype=int)
+        sick = (r > 0) & (rng.random(r.shape) < absence)
+        for d in range(DAYS):
+            r[sick[:, d], d] = 0
+            for s in (3, 1, 2):                           # nights first, as in the vertical approach
+                while (r[:, d] == s).sum() < minimum[s - 1]:
+                    cand = [n for n in range(N) if not sick[n, d] and called[n] < max_calls and ok(r, n, d, s)]
+                    if not cand:
+                        below += 1
+                        break
+                    n = min(cand, key=lambda n: (r[n] > 0).sum() - POSTULATED * staff[n]["emp"])
+                    r[n, d] = s
+                    called[n] += 1
+                    calls += 1
+    return {"dept": dept, "shift-days below minimum after call-in (%)": round(100 * below / (runs * DAYS * SHIFTS), 2),
+            "call-ins per month": round(calls / runs, 1)}
+
+
+def release_capacity(dept, buffer=0.25, max_f=MAX_F, time_limit=300,
+                     candidates=((1.0, 1, 8), (1.0, 2, 45), (0.75, 2, 10), (0.5, 2, 10))):
+    """How many current nurses could a department release (e.g. a permanent transfer to another department) without
+    hiring more? Same model as solve_hiring, but every current nurse also gets a 'stays' variable.
+    Lexicographic: first the minimum hired FTE H* (solve_hiring); then, with at most H* hired FTE, as few staying FTE
+    as possible. So a release never costs an extra hire."""
+    import math
+    _, minimum, _ = load(dept)
+    staff = current_staff(dept)
+    n_cur = len(staff)
+    k = 0
+    for emp, typ, count in candidates:
+        for _ in range(count):
+            staff.append({"nurse": f"cand{k}", "pref": [5] * 140, "emp": emp, "type": typ, "cyclic": None})
+            k += 1
+    hire_of = list(range(len(staff)))                    # variable per person: stays (current) / hired (candidate)
+    cov = [math.ceil(v * (1 + buffer) - 1e-9) for v in minimum]
+    type1_min = math.ceil(1 * (1 + buffer) - 1e-9)
+    c, m, ub, integ, X, nx, n_over = _build(staff, cov, n_hire_vars=len(staff), hire_of=hire_of, max_f=max_f,
+                                            type1_min=type1_min, w_eff=0.01, lam=0, w_fair=0)
+    h_star = solve_hiring(dept, buffer=buffer, max_f=max_f, time_limit=time_limit, candidates=candidates)["hired FTE"]
+    for j, st in enumerate(staff):
+        c[nx + n_over + j] = 10000 * st["emp"] if j < n_cur else 0
+    m.add({nx + n_over + j: staff[j]["emp"] for j in range(n_cur, len(staff))}, 0, h_star + 1e-6)
+    res = milp(c, constraints=LinearConstraint(m.matrix(), m.lb, m.ub), integrality=integ,
+               bounds=Bounds(0, ub), options={"time_limit": time_limit, "mip_rel_gap": 1e-3})
+    if res.x is None:
+        raise RuntimeError(res.message)
+    y = res.x[nx + n_over: nx + n_over + len(staff)] > 0.5
+    released = [staff[j] for j in range(n_cur) if not y[j]]
+    hired = [staff[j] for j in range(n_cur, len(staff)) if y[j]]
+    return {"dept": dept, "hires": len(hired), "hired FTE": sum(h["emp"] for h in hired),
+            "released": len(released), "released FTE": sum(r["emp"] for r in released),
+            "released type 1 / type 2": f"{sum(r['type'] == 1 for r in released)} / {sum(r['type'] == 2 for r in released)}",
+            "released nurses": " ".join(r["nurse"] for r in released), "status": res.message.split(".")[0]}
