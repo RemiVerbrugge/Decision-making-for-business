@@ -49,7 +49,7 @@ nurse	type	employment	line	status
 302A048	2	1.00	L4	hired
 302A049	2	1.00	L5	hired
 302A050	2	1.00	N1	hired
-302A051	2	0.75	E6	hired
+302A051	2	1.00	E6	hired
 302A052	2	0.75	E7	hired
 302A053	2	0.75	E2	hired
 302A054	2	0.75	E3	hired
@@ -64,7 +64,7 @@ nurse	type	employment	line	status
 302A063	2	0.50	N1	hired
 302A064	2	0.50	N3	hired
 302A065	2	0.50	N5	hired
-302A066	2	0.50	E6	hired
-302A067	2	0.50	E7	hired
-302A068	2	0.50	E2	hired
-302A069	2	0.50	E3	hired
+302A066	2	0.50	E7	hired
+302A067	2	0.50	E2	hired
+302A068	2	0.50	E3	hired
+302A069	2	0.50	E5	hired

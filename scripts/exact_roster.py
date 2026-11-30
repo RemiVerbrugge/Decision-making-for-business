@@ -334,12 +334,20 @@ def fairness(dept, roster, staff, label):
 
 
 def wages():
-    """Wage per 9-hour shift by nurse type and shift, week and weekend (table 9.16, via D_Input)."""
+    """Wage per 9-hour shift by nurse type and shift (E, D, L, N), week and weekend (table 9.16, via D_Input)."""
     w = {}
     for l in (INPUT / "Wages_table_9_16.csv").read_text().splitlines()[1:]:
         t, sh, wk, we = l.split(",")
         w[(int(t), sh)] = (float(wk), float(we))
     return w
+
+
+def wage_shifts(dept):
+    """Table 9.16 shift name per roster code 1..3, from the start hours in Shift_system_dpt_X.txt:
+    start < 9 -> early, 9-14 -> day (B and C: 12:00-21:00 paid at the day rate, final Case C), 15-20 -> late, else night."""
+    v = list(map(int, (INPUT / f"Shift_system_dpt_{dept}.txt").read_text().split()))
+    starts = v[2:2 + v[0]]
+    return ["E" if h < 9 else "D" if h < 15 else "L" if h < 21 else "N" for h in starts]
 
 
 def budget_b():
@@ -350,10 +358,11 @@ def personnel_cost(dept, roster, staff):
     """Yearly personnel cost (EUR). Scheduled: the shifts in the roster x table 9.16, x 365/28.
     Contract: every nurse is paid her contract (POSTULATED x rate shifts per 28 days) at the average wage of her own shifts."""
     w = wages()
+    names = wage_shifts(dept)
     sched = contract = 0.0
     for n, st in enumerate(staff):
         r = roster[n]
-        cost_n = sum(w[(st["type"], "ELN"[c - 1])][1 if d % 7 in (5, 6) else 0] for d, c in enumerate(r) if c)
+        cost_n = sum(w[(st["type"], names[c - 1])][1 if d % 7 in (5, 6) else 0] for d, c in enumerate(r) if c)
         shifts = int((r > 0).sum())
         sched += cost_n
         if shifts:
@@ -465,3 +474,30 @@ def release_capacity(dept, buffer=0.25, max_f=MAX_F, time_limit=300,
             "released": len(released), "released FTE": sum(r["emp"] for r in released),
             "released type 1 / type 2": f"{sum(r['type'] == 1 for r in released)} / {sum(r['type'] == 2 for r in released)}",
             "released nurses": " ".join(r["nurse"] for r in released), "status": res.message.split(".")[0]}
+
+
+def margin(dept, roster, staff):
+    """Unscheduled contract time in the monthly roster = the reserve of Case D made concrete.
+    Per nurse: contract shifts (POSTULATED x rate) - scheduled shifts, never below 0. Returned per department:
+    shifts per month, per nurse per month, and the yearly value at the department's average wage per shift."""
+    c = personnel_cost(dept, roster, staff)
+    free = sum(max(0.0, POSTULATED * st["emp"] - int((roster[n] > 0).sum())) for n, st in enumerate(staff))
+    sched = int((roster > 0).sum())
+    return {"dept": dept, "nurses": len(staff), "scheduled shifts / month": sched,
+            "contract shifts / month": round(sum(POSTULATED * st["emp"] for st in staff), 1),
+            "unscheduled shifts / month": round(free, 1), "per nurse / month": round(free / len(staff), 2),
+            "unscheduled (% of contract)": round(100 * free / sum(POSTULATED * st["emp"] for st in staff), 1),
+            "value / year (EUR)": c["contract / year"] - c["scheduled shifts / year"]}
+
+
+def weekend_fairness(dept, roster, staff, label):
+    """Weekend days worked per nurse (Sat/Sun, days 5-6 of each week): distribution over the team.
+    Spread = max - min; Gini over the nurses (0 = everyone the same)."""
+    wk = np.array([sum(1 for d in range(DAYS) if d % 7 in (5, 6) and roster[n][d] > 0) for n in range(len(staff))], dtype=float)
+    per_fte = wk / np.array([st["emp"] for st in staff])
+    srt = np.sort(wk)
+    n = len(wk)
+    gini = 0.0 if wk.sum() == 0 else (2 * np.sum((np.arange(1, n + 1)) * srt) / (n * srt.sum()) - (n + 1) / n)
+    return {"dept": dept, "method": label, "weekend days: min": int(wk.min()), "mean": round(wk.mean(), 1),
+            "max": int(wk.max()), "nurses with 0": int((wk == 0).sum()), "nurses with >= 4": int((wk >= 4).sum()),
+            "max - min": int(wk.max() - wk.min()), "Gini": round(float(gini), 2), "per FTE (mean)": round(per_fte.mean(), 1)}

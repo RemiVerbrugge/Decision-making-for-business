@@ -18,7 +18,8 @@ Output per department X:
     Constraints_dpt_X.txt    template format (see CONSTRAINTS)
     Lines_dpt_X.txt          per line of work: name, shift type, weekly pattern Mon-Sun (7 codes),
                              number of type 1 and type 2 nurses (copied from D_Output_CaseE)
-    Nurses_dpt_X.txt         current staff in Personnel format (number, 28x5 preferences, employment, type),
+    Nurses_dpt_X.txt         current staff in Personnel format (number, 28x5 preferences, employment, type);
+                             "No weekend shifts" contracts (Table 17) get 100 on Saturdays and Sundays,
                              in exhibit order; Giano's assignment (step 0-3) turns this into Personnel_dpt_X.txt
     Nurse_char_dpt_X.txt     number, employment, type, cyclical preference text from Table 17
 """
@@ -33,6 +34,8 @@ DAYS = 28
 
 # Agreed values. Only "max 6 working days" comes from the case text.
 # Assignments over 28 days; the template scales min/max by employment rate.
+START_OVERRIDE = {"B": [6, 12, 21], "C": [6, 12, 21]}   # see main(): final Case C start hours of Leon
+
 CONSTRAINTS = {
     # 12 = strictest minimum feasible for every nurse given Table 20 leave (301D001); 18 = about 40 h per week
     # 38 h full-time week (Belgian care sector, 1 FTE in Case D): 38 h x 4 weeks / 9 h = 16.9 -> 17 shifts per 28 days
@@ -70,6 +73,12 @@ def main(model_path, exhibits_path, out_dir):
     n_shifts, length = row_values(c, r + 1, 2)
     r = find_row(c, "Start shifts Dep A")
     starts = [row_values(c, r + 1 + k, 4) for k in range(n_shifts)]  # one row per shift, one column per dept
+    # Final Case C (Leon, 30 Nov 2026, "Case C & D - Nurse scheduling.docx" section 2): departments B and C start the
+    # middle shift at 12:00 instead of 15:00 (same staffing, paid at the day rate, earlier evening at home).
+    # The group workbook of 24 Nov still carries 15:00 everywhere; remove this override once C_Output is updated.
+    for d, hours in START_OVERRIDE.items():
+        for k in range(n_shifts):
+            starts[k][DEPTS.index(d)] = hours[k]
 
     # Requirements after buffer (Case D)
     d_in = wb["D_Input"]
@@ -99,9 +108,13 @@ def main(model_path, exhibits_path, out_dir):
     r = find_row(d_in, "Key")
     with open(os.path.join(out_dir, "Wages_table_9_16.csv"), "w") as f:
         f.write("type,shift,week,weekend\n")
-        for k in range(6):
-            key, typ, sh, _, wk, we = row_values(d_in, r + 1 + k, 6)
+        rows = [row_values(d_in, r + 1 + k, 6) for k in range(6)]
+        for key, typ, sh, _, wk, we in rows:
             f.write(f"{typ},{sh},{wk},{we}\n")
+        # Table 9.16 also has a "Day 9-hr shift" at the early rate (exhibit 4): used for the 12:00-21:00 shift in B and C
+        for key, typ, sh, _, wk, we in rows:
+            if sh == "E":
+                f.write(f"{typ},D,{wk},{we}\n")
     r = find_row(d_in, "Chosen budget per department")
     b = row_values(d_in, r, 6)
     with open(os.path.join(out_dir, "Budget_case_B.csv"), "w") as f:
@@ -156,6 +169,13 @@ def main(model_path, exhibits_path, out_dir):
                 emp, typ = rw[1 + 5 * DAYS], rw[2 + 5 * DAYS]
                 assert None not in prefs, f"missing preference for {rw[0]}"
                 assert (emp, typ) == char[rw[0]][:2], f"Table 17 and Table 20 differ for {rw[0]}"
+                if char[rw[0]][2] == "No weekend shifts":
+                    # Contract stipulation (Table 17), not a wish: unavailable (100, as leave) for every shift on
+                    # Saturday and Sunday. Table 20 does not encode the contract (its weekend scores go down to 0).
+                    for day in range(DAYS):
+                        if day % 7 in (5, 6):
+                            for col in range(4):
+                                prefs[day * 5 + col] = 100
                 nurses.append((rw[0], prefs, emp, typ))
         assert len(nurses) == len(char), f"dept {d}: {len(nurses)} nurses in Table 20, {len(char)} in Table 17"
         with open(os.path.join(out_dir, f"Nurses_dpt_{d}.txt"), "w") as f:

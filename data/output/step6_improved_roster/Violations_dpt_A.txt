@@ -1,4 +1,4 @@
-The total preference score is 6445.
+The total preference score is 6516.
 The constraint 'maximum number of consecutive working days' is violated 0 times.
 The constraint 'maximum number of consecutive working days per shift type' is violated 0 times.
 The constraint 'minimum number of assignments' is violated 0 times.

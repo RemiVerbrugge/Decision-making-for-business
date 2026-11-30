@@ -55,16 +55,16 @@ python3 scripts/make_inputs.py "<shared folder>/decision/09_Eindrapport/DMB_Groe
 
 | File | Source |
 |---|---|
-| `Shift_system_dpt_X.txt` | 3 shifts of 9 h, start 6/15/21 (C_Output); MINIMUM coverage (Case C, D_Input) - the monthly roster must meet it |
+| `Shift_system_dpt_X.txt` | 3 shifts of 9 h, start 6/15/21 in A and D, 6/12/21 in B and C (final Case C; `START_OVERRIDE` in make_inputs.py until C_Output is updated); MINIMUM coverage (Case C, D_Input) - the monthly roster must meet it |
 | `Cyclic_coverage_dpt_X.txt` | cyclical coverage requirement after the 25% buffer (Case D, D_Input) - the level of the cyclic roster |
 | `Lines_dpt_X.txt` | per line of work: weekly pattern and number of type 1 / type 2 nurses (D_Output_CaseE) |
 | `Cyclic_roster_lines_dpt_X.txt` | anonymous 28-day cyclic roster of Case D, scenario S3 (D_Output_X), reference only |
-| `Nurses_dpt_X.txt` | current staff: 28 x 5 preferences, employment rate, type (Table 20) |
+| `Nurses_dpt_X.txt` | current staff: 28 x 5 preferences, employment rate, type (Table 20); "No weekend shifts" contracts (Table 17) get 100 on Saturdays and Sundays |
 | `Nurse_char_dpt_X.txt` | current staff: cyclical preferences / contract stipulations (Table 17) |
 | `Constraints_dpt_X.txt` | agreed values, see below |
 | `Table_9_18_penalty_costs.csv` | penalty costs of the quality measures (exhibit 5, p. 51) |
 | `Table_9_19_surplus_shortage_current.csv` | surpluses and shortages of nurses in the current month (exhibit 5, p. 51) |
-| `Wages_table_9_16.csv` | wage per 9-hour shift by nurse type and shift, week / weekend (table 9.16, via D_Input) |
+| `Wages_table_9_16.csv` | wage per 9-hour shift by nurse type and shift E / D / L / N, week / weekend (table 9.16); the 12:00-21:00 shift of B and C is paid at the day rate (= early) |
 | `Budget_case_B.csv` | budget per department, chosen Case B variant (D_Input) |
 
 The template reads shift codes by start time: 6 h = early, 15 h = late, 21 h = night.
@@ -86,8 +86,8 @@ Column D (day shift) of the preference matrix is therefore not used.
   measured against 16.9 x employment rate (38 h x 4 weeks / 9 h). Sensitivity: 36 h (16) and 40 h (18, the
   prof's "+-40 hrs workweek", "week40" on the command line).
 - Staffing advice (step 3 PLAN, notebook D4): start from the current staff and hire only what one model (hiring +
-  rostering) needs for the minimum coverage plus 25% buffer: 58.5 FTE (78 hires in the cheapest contract mix, or 61
-  full-time hires for +EUR 0.1M per year). The buffer is tested with 8.57% sickness absence and call-in of nurses who
+  rostering) needs for the minimum coverage plus 25% buffer: 59.75 FTE (79 hires in the cheapest contract mix, or 62
+  full-time hires for +EUR 0.07M per year); Case D says about 60 FTE, so both cases agree. The buffer is tested with 8.57% sickness absence and call-in of nurses who
   are off (max 2 per nurse per month). Sensitivities: buffer 0-30%, work week 36/38/40 h, contract mix, rest rule.
 
 ## Fixes to the template (marked FIX G3-n in src/main.cpp)
