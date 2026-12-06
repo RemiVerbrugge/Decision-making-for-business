@@ -8,7 +8,8 @@ share of shift-days that still fall below the minimum coverage.
 
 For every buffer level the FULL chain is rebuilt (hiring model -> C++ steps 0-6), then the roster is simulated.
 Usage (from the repository root, after building build/roster):
-  python3 scripts/extension_grid.py
+  python3 scripts/extension_grid.py                  (15%, 20%, 25%)
+  python3 scripts/extension_grid.py 0.10 0.30 0.25   (other levels are added to the same file; end with 0.25)
 Results in data/output/analysis/extension_grid.csv. The base buffer (25%) runs last, so data/output holds the
 advised roster again. Takes about 15 minutes.
 """
@@ -25,16 +26,16 @@ OUT = Path("data/output/analysis/extension_grid.csv")
 BUFFERS = [0.15, 0.20, 0.25]          # base last
 CALLS = [0, 1, 2, 3]                  # 0 = no call-in arrangement
 ABSENCE = [0.0857, 0.12]              # Securex 2024; flu wave
-RUNS = 100
+RUNS = int(__import__('os').environ.get('GRID_RUNS', 100))
 
 
 def plan(args):
     return er.write_hire_plan(args[0], buffer=args[1], time_limit=240)
 
 
-def main():
+def main(buffers):
     rows = []
-    for b in BUFFERS:
+    for b in buffers:
         with ProcessPoolExecutor(4) as ex:
             plans = list(ex.map(plan, [(d, b) for d in "ABCD"]))
         for d, pl in zip("ABCD", plans):
@@ -55,7 +56,17 @@ def main():
                                  "call-ins per month": calls, "nurses": len(st), "hires": pl["hires"],
                                  "hired FTE": pl["hired FTE"], "contract / year": cost["contract / year"]})
             print(b, d, "done", flush=True)
+        _save(rows, b)
+        rows = []
+
+
+def _save(rows, b):
+    """Merge the rows of one buffer level into the csv (earlier levels are kept)."""
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    if OUT.exists():
+        with open(OUT) as f:
+            rows = [r for r in csv.DictReader(f) if float(r["buffer"]) != b] + rows
+    rows.sort(key=lambda r: (float(r["buffer"]), r["dept"], float(r["absence"]), int(r["max calls"])))
     with open(OUT, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
@@ -63,4 +74,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main([float(x) for x in sys.argv[1:]] or BUFFERS)   # e.g. python3 scripts/extension_grid.py 0.10 0.30 0.25

@@ -163,13 +163,18 @@ def main(model_path, exhibits_path, out_dir):
                 emp, typ = rw[1 + 5 * DAYS], rw[2 + 5 * DAYS]
                 assert None not in prefs, f"missing preference for {rw[0]}"
                 assert (emp, typ) == char[rw[0]][:2], f"Table 17 and Table 20 differ for {rw[0]}"
-                if char[rw[0]][2] == "No weekend shifts":
-                    # Contract stipulation (Table 17), not a wish: unavailable (100, as leave) for every shift on
-                    # Saturday and Sunday. Table 20 does not encode the contract (its weekend scores go down to 0).
+                # Contract stipulations of Table 17 ("No ..." / "Only ...") are hard, not wishes: the nurse is unavailable
+                # (100, as leave) for those shifts. Table 20 does not encode them (its scores go down to 0 there).
+                stip = char[rw[0]][2]
+                if stip == "No weekend shifts":
                     for day in range(DAYS):
                         if day % 7 in (5, 6):
                             for col in range(4):
                                 prefs[day * 5 + col] = 100
+                blocked = {"No early shifts": (0,), "Only late shifts": (0, 1, 3)}.get(stip, ())   # columns E D L N F
+                for day in range(DAYS):
+                    for col in blocked:
+                        prefs[day * 5 + col] = 100
                 nurses.append((rw[0], prefs, emp, typ))
         assert len(nurses) == len(char), f"dept {d}: {len(nurses)} nurses in Table 20, {len(char)} in Table 17"
         with open(os.path.join(out_dir, f"Nurses_dpt_{d}.txt"), "w") as f:

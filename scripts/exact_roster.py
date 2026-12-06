@@ -33,6 +33,7 @@ W_SURPLUS, W_FAIR = 20, 5            # table 9.18
 WEEK_HOURS = 36                      # full-time week, paid as 36 h (1 FTE in Case D = one 4/3 line); sensitivity: 38 / 40 (prof: "+-40 hrs")
 POSTULATED = WEEK_HOURS * 4 / 9      # 16 shifts of 9 h per 28 days for a full-time nurse
 MIN_F, MAX_F = 12, 16                # agreed bounds (x employment rate); 16 = 36 h x 4 / 9
+DAY_RATE_FROM_12 = False                # 12:00-21:00 shift (B, C) at the day rate? No: late rate (report 5.4). Sensitivity only.
 OVERHEAD = 180000                    # shift overhead per department per year: 3 shift types x EUR 60,000 (C_Input B9);
                                      # counted against budget B (group decision 1 Dec), as in Case D
 
@@ -346,10 +347,11 @@ def wages():
 
 def wage_shifts(dept):
     """Table 9.16 shift name per roster code 1..3, from the start hours in Shift_system_dpt_X.txt:
-    start < 9 -> early, 9-14 -> day (B and C: 12:00-21:00 paid at the day rate, final Case C), 15-20 -> late, else night."""
+    start < 9 -> early, 9-20 -> late, else night. The 12:00-21:00 shift of B and C is paid at the LATE rate
+    (report section 5.4, confirmed 1 Dec); set DAY_RATE_FROM_12 = True for the day-rate variant (-EUR 80k a year)."""
     v = list(map(int, (INPUT / f"Shift_system_dpt_{dept}.txt").read_text().split()))
     starts = v[2:2 + v[0]]
-    return ["E" if h < 9 else "D" if h < 15 else "L" if h < 21 else "N" for h in starts]
+    return ["E" if h < 9 else "D" if (h < 15 and DAY_RATE_FROM_12) else "L" if h < 21 else "N" for h in starts]
 
 
 def budget_b():
@@ -396,19 +398,22 @@ def sickness_test(dept, roster, staff, absence=0.0857, runs=500, seed=1):
             "missing nurses per month": round(missing / runs, 1)}
 
 
-def sickness_test_callin(dept, roster, staff, absence=0.0857, runs=200, seed=1, rest_11h=True, max_calls=2):
+def sickness_test_callin(dept, roster, staff, absence=0.0857, runs=200, seed=1, rest_11h=True, max_calls=2, accept=1.0):
     """Buffer test WITH call-in. The monthly roster schedules the minimum; the buffer sits in the contract hours that are
     not scheduled (nurses below POSTULATED x rate shifts). Every scheduled shift is lost with probability `absence`; day by day,
     each shift below the minimum is filled by calling in a nurse who is off that day and may legally work it:
     no leave (preference < 100), rest time (no E/L after N, no E after L when rest_11h), at most 6 days in 7, at most
     MAX_F x rate shifts, at most max_calls call-ins per nurse per month (protects the days off of the nurses).
     Among those, the nurse with the fewest shifts compared with her contract is called first.
-    Returns the shift-days still below the minimum (%) and the call-ins per month."""
+    accept < 1: a nurse may refuse. Each nurse who is asked says yes with probability `accept`; after a no the next
+    candidate is asked, and she is not asked again that day. max_calls counts the call-ins she accepted.
+    Returns the shift-days still below the minimum (%), the call-ins per month and the phone calls per month."""
     _, minimum, _ = load(dept)
     rng = np.random.default_rng(seed)
     N = len(staff)
     maxs = [_round(MAX_F * st["emp"]) for st in staff]
-    below = calls = 0
+    below = calls = asked = 0
+    rng2 = np.random.default_rng(seed + 1)                # separate stream: results for accept = 1 do not change
 
     def ok(r, n, d, code):
         if r[n, d] or staff[n]["pref"][d * 5 + PREF_COL[code - 1]] >= 100 or (r[n] > 0).sum() >= maxs[n]:
@@ -429,18 +434,24 @@ def sickness_test_callin(dept, roster, staff, absence=0.0857, runs=200, seed=1, 
         sick = (r > 0) & (rng.random(r.shape) < absence)
         for d in range(DAYS):
             r[sick[:, d], d] = 0
+            refused = set()
             for s in (3, 1, 2):                           # nights first, as in the vertical approach
                 while (r[:, d] == s).sum() < minimum[s - 1]:
-                    cand = [n for n in range(N) if not sick[n, d] and called[n] < max_calls and ok(r, n, d, s)]
+                    cand = [n for n in range(N) if not sick[n, d] and n not in refused and called[n] < max_calls
+                            and ok(r, n, d, s)]
                     if not cand:
                         below += 1
                         break
                     n = min(cand, key=lambda n: (r[n] > 0).sum() - POSTULATED * staff[n]["emp"])
+                    asked += 1
+                    if accept < 1 and rng2.random() >= accept:
+                        refused.add(n)
+                        continue
                     r[n, d] = s
                     called[n] += 1
                     calls += 1
     return {"dept": dept, "shift-days below minimum after call-in (%)": round(100 * below / (runs * DAYS * SHIFTS), 2),
-            "call-ins per month": round(calls / runs, 1)}
+            "call-ins per month": round(calls / runs, 1), "phone calls per month": round(asked / runs, 1)}
 
 
 def release_capacity(dept, buffer=0.25, max_f=MAX_F, time_limit=300,
