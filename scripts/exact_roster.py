@@ -11,10 +11,10 @@ Model (one department, 28 days, shifts s = E, L, N; x[n,d,s] = 1 if nurse n work
          KB 12/06/1987; group decision 21/11). Sensitivity rest_11h=False: case text only (late -> early allowed)
          at most 6 working days in every 7 consecutive days (case: at most six working days a week)
          minimum coverage per shift (Case C) and at least TYPE1_MIN type 1 nurses per shift
-         12-17 shifts per 28 days, scaled by the employment rate (17 = a 38 h week, the Belgian full-time week and
-         1 FTE in Case D; sensitivity 40 h = 18 shifts, the prof's "+-40 hrs workweek")
+         12-16 shifts per 28 days, scaled by the employment rate (16 = a 36 h week, paid as 36 h: 1 FTE in Case D =
+         one 4-on/3-off line, group decision 1 Dec; sensitivities 38 h = 17 and 40 h = 18 shifts, prof: "+-40 hrs")
   objective = penalty costs of table 9.18 (exhibit 5): wishes and leave = Table 20 scores (leave is also hard),
-         surplus above the minimum 20 per nurse, fairness 5 per shift away from 16.9 x employment rate (38 h),
+         surplus above the minimum 20 per nurse, fairness 5 per shift away from 16 x employment rate (36 h),
          compliance with the cyclical roster "to be decided" = lam per day that differs (our policy dial)
 """
 from pathlib import Path
@@ -30,9 +30,11 @@ PREF_COL = {0: 0, 1: 2, 2: 3}         # shift index (E, L, N) -> column in Table
 FREE_COL = 4
 TYPE1_MIN = 1
 W_SURPLUS, W_FAIR = 20, 5            # table 9.18
-WEEK_HOURS = 38                      # full-time week (Belgian care sector, 1 FTE in Case D); sensitivity: 36 / 40 (prof: "+-40 hrs")
-POSTULATED = WEEK_HOURS * 4 / 9      # 16.9 shifts of 9 h per 28 days for a full-time nurse
-MIN_F, MAX_F = 12, 17                # agreed bounds (x employment rate); 17 = round(16.9)
+WEEK_HOURS = 36                      # full-time week, paid as 36 h (1 FTE in Case D = one 4/3 line); sensitivity: 38 / 40 (prof: "+-40 hrs")
+POSTULATED = WEEK_HOURS * 4 / 9      # 16 shifts of 9 h per 28 days for a full-time nurse
+MIN_F, MAX_F = 12, 16                # agreed bounds (x employment rate); 16 = 36 h x 4 / 9
+OVERHEAD = 180000                    # shift overhead per department per year: 3 shift types x EUR 60,000 (C_Input B9);
+                                     # counted against budget B (group decision 1 Dec), as in Case D
 
 
 def _round(x):
@@ -356,7 +358,8 @@ def budget_b():
 
 def personnel_cost(dept, roster, staff):
     """Yearly personnel cost (EUR). Scheduled: the shifts in the roster x table 9.16, x 365/28.
-    Contract: every nurse is paid her contract (POSTULATED x rate shifts per 28 days) at the average wage of her own shifts."""
+    Contract: every nurse is paid her contract (POSTULATED x rate shifts per 28 days) at the average wage of her own shifts.
+    Total = contract + shift overhead (OVERHEAD per department), compared with budget B (group decision 1 Dec)."""
     w = wages()
     names = wage_shifts(dept)
     sched = contract = 0.0
@@ -369,7 +372,8 @@ def personnel_cost(dept, roster, staff):
             contract += cost_n / shifts * max(shifts, POSTULATED * st["emp"])
     f = 365 / DAYS
     return {"dept": dept, "scheduled shifts / year": round(sched * f), "contract / year": round(contract * f),
-            "budget B": round(budget_b()[dept])}
+            "overhead / year": OVERHEAD, "total incl. overhead / year": round(contract * f) + OVERHEAD,
+            "budget B": round(budget_b()[dept]), "margin incl. overhead": round(budget_b()[dept] - contract * f - OVERHEAD)}
 
 
 def sickness_test(dept, roster, staff, absence=0.0857, runs=500, seed=1):

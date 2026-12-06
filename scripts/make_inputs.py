@@ -1,7 +1,7 @@
 """Build the input files for main.cpp (Case E) from our final Excel and the case exhibits.
 
 Usage:
-    python3 scripts/make_inputs.py <DMB_Groep3_Model.xlsx> <Tables_exhibits.xlsx> [out_dir=data/input]
+    python3 scripts/make_inputs.py <DMB_Groep3_Model_Final.xlsx> <Tables_exhibits.xlsx> [out_dir=data/input]
 
 Sources (nothing is typed in by hand, except the proposed constraints below):
     C_Output          number of shifts, duration, start times (Case C)
@@ -34,16 +34,15 @@ DAYS = 28
 
 # Agreed values. Only "max 6 working days" comes from the case text.
 # Assignments over 28 days; the template scales min/max by employment rate.
-START_OVERRIDE = {"B": [6, 12, 21], "C": [6, 12, 21]}   # see main(): final Case C start hours of Leon
-
 CONSTRAINTS = {
-    # 12 = strictest minimum feasible for every nurse given Table 20 leave (301D001); 18 = about 40 h per week
-    # 38 h full-time week (Belgian care sector, 1 FTE in Case D): 38 h x 4 weeks / 9 h = 16.9 -> 17 shifts per 28 days
-    # (sensitivity 40 h = 18 shifts, the prof's "+-40 hrs workweek", via ./roster X ... week40)
-    "assignments": (12, 17),
+    # 12 = strictest minimum feasible for every nurse given Table 20 leave (301D001)
+    # 36 h full-time week, paid as 36 h (group decision 1 Dec 2026, same as 1 FTE in Case D = one 4-on/3-off line):
+    # 36 h x 4 weeks / 9 h = 16 shifts per 28 days
+    # (sensitivities 38 h = 17 shifts and 40 h = 18 shifts, the prof's "+-40 hrs workweek", via ./roster X ... week38 / week40)
+    "assignments": (12, 16),
     "consecutive_work": (1, 6),
     "consecutive_per_shift": (1, 6),
-    "assignments_per_shift": (0, 17),
+    "assignments_per_shift": (0, 16),
     "identical_weekend": "NO",
 }
 
@@ -73,12 +72,7 @@ def main(model_path, exhibits_path, out_dir):
     n_shifts, length = row_values(c, r + 1, 2)
     r = find_row(c, "Start shifts Dep A")
     starts = [row_values(c, r + 1 + k, 4) for k in range(n_shifts)]  # one row per shift, one column per dept
-    # Final Case C (Leon, 30 Nov 2026, "Case C & D - Nurse scheduling.docx" section 2): departments B and C start the
-    # middle shift at 12:00 instead of 15:00 (same staffing, paid at the day rate, earlier evening at home).
-    # The group workbook of 24 Nov still carries 15:00 everywhere; remove this override once C_Output is updated.
-    for d, hours in START_OVERRIDE.items():
-        for k in range(n_shifts):
-            starts[k][DEPTS.index(d)] = hours[k]
+    # Final Case C: 06/15/21 in A and D, 06/12/21 in B and C (C_Output; the 12:00-21:00 shift is paid at the day rate)
 
     # Requirements after buffer (Case D)
     d_in = wb["D_Input"]

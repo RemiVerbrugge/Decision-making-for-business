@@ -1,6 +1,6 @@
 """Contract-mix sensitivity for Case E (DMB Group 3): which contracts may the integrated model hire?
 
-Variants (38 h week, 25% buffer): free = 1.00 / 0.75 / 0.50 (base), no half-time = 1.00 / 0.75, full-time only.
+Variants (36 h week, 25% buffer): free = 1.00 / 0.75 / 0.50 (base), no half-time = 1.00 / 0.75, full-time only.
 Full pipeline per variant (hiring model -> C++ steps 0-6 -> checks). Ends with the base variant, so data/output holds
 the base roster again. Results in data/output/analysis/contract_mix.csv.
 Usage: python3 scripts/contract_mix.py
@@ -42,7 +42,8 @@ def main():
             k = er.kpis(d, r, st, "step 6")
             c = er.personnel_cost(d, r, st)
             row = {"variant": name, "dept": d, "hires": pl["hires"], "hired FTE": pl["hired FTE"], "solver": pl["status"],
-                   "penalty 9.18": k["TOTAL penalty table 9.18"], "contract / year": c["contract / year"], "budget B": c["budget B"],
+                   "penalty 9.18": k["TOTAL penalty table 9.18"], "contract / year": c["contract / year"],
+                   "total incl. overhead / year": c["total incl. overhead / year"], "budget B": c["budget B"],
                    **{x: y for x, y in er.sickness_test_callin(d, r, st).items() if x != "dept"}}
             rows.append(row)
             print(row, flush=True)

@@ -1,13 +1,13 @@
 """Work-week sensitivity for Case E (DMB Group 3): the FULL pipeline for a 36, 38 and 40 h full-time week.
 
-Base = 38 h (Belgian full-time week in care, 1 FTE in Case D) = 17 shifts of 9 h per 28 days.
-36 h = the hours of the Case D lines (4 x 9 h) = 16 shifts; 40 h = the prof's "+-40 hrs workweek" = 18 shifts.
+Base = 36 h, paid as 36 h (group decision 1 Dec: 1 FTE in Case D = one 4-on/3-off line) = 16 shifts of 9 h per 28 days.
+38 h = the Belgian full-time week in care = 17 shifts; 40 h = the prof's "+-40 hrs workweek" = 18 shifts.
 For each week: integrated hiring model (25% buffer, max shifts = week x 4 / 9) -> C++ steps 0-6 (same maximum
-through the "week40" switch, or the base constraints) -> checks on the final roster.
+through the "week38" / "week40" switch, or the base constraints) -> checks on the final roster.
 
 Usage (from the repository root, after building build/roster):
-  python3 scripts/workweek_sweep.py 36 40 38
-Results in data/output/analysis/workweek_sweep.csv. End with 38 so that data/output holds the base roster again.
+  python3 scripts/workweek_sweep.py 38 40 36
+Results in data/output/analysis/workweek_sweep.csv. End with 36 so that data/output holds the base roster again.
 """
 import csv
 import subprocess
@@ -29,7 +29,7 @@ def plan(args):
 
 
 def run_cpp(d, hours):
-    extra = ["week40"] if hours == 40 else []
+    extra = {38: ["week38"], 40: ["week40"]}.get(hours, [])
     for args in (["assign", "4", "plan"], [], ["improve", "1"]):
         subprocess.run(["./build/roster", d, *args, *extra], capture_output=True, check=True)
 
@@ -43,10 +43,7 @@ def main(weeks):
         with ProcessPoolExecutor(4) as ex:
             plans = list(ex.map(plan, [(hours, d) for d in "ABCD"]))
         for d, pl in zip("ABCD", plans):
-            if hours == 36:
-                _with_max(d, 16, lambda: run_cpp(d, hours))
-            else:
-                run_cpp(d, hours)
+            run_cpp(d, hours)
             st, _, _ = er.load(d)
             r = er.read_roster(f"data/output/step6_improved_roster/Monthly_Roster_dpt_{d}.txt", st)
             k = er.kpis(d, r, st, "step 6")
@@ -54,7 +51,8 @@ def main(weeks):
             row = {"week (h)": hours, "max shifts": MAX_SHIFTS[hours], "dept": d, "hires": pl["hires"], "hired FTE": pl["hired FTE"],
                    "solver": pl["status"], "penalty 9.18": k["TOTAL penalty table 9.18"],
                    "below min / above max": k["nurses below min / above max"],
-                   "contract / year": c["contract / year"], "budget B": c["budget B"],
+                   "contract / year": c["contract / year"], "total incl. overhead / year": c["total incl. overhead / year"],
+                   "budget B": c["budget B"],
                    **{x: y for x, y in er.sickness_test_callin(d, r, st).items() if x != "dept"}}
             rows.append(row)
             print(row, flush=True)
@@ -62,19 +60,6 @@ def main(weeks):
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-
-
-def _with_max(d, max_shifts, fn):
-    """Run fn with the maximum number of assignments in Constraints_dpt_X.txt temporarily set to max_shifts."""
-    p = Path(f"data/input/Constraints_dpt_{d}.txt")
-    original = p.read_text()
-    lines = original.split("\n")
-    lines[0] = f"12\t{max_shifts}"
-    p.write_text("\n".join(lines))
-    try:
-        fn()
-    finally:
-        p.write_text(original)
 
 
 if __name__ == "__main__":

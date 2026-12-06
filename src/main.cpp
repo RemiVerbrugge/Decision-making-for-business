@@ -54,11 +54,13 @@
     STEP 6  improvement with a horizontal phase and a vertical exchange (table 9.18): ./roster A improve [lambda]
     Rest time: no early/late after a night (case) and no early after a late (11 h rest, Belgian law, group
             decision 21/11); add "rest6" on the command line for the case text only.
-    Constraints: 12-17 assignments per 28 days (scaled by employment rate; 17 = a 38 h week, as 1 FTE in Case D),
-            1-6 consecutive working days, 1-6 consecutive per shift type, 0-17 per shift type, no identical weekends.
-            Sensitivity "week40" on the command line: 40 h week (prof: "+-40 hrs"), 12-18 shifts.  */
+    Constraints: 12-16 assignments per 28 days (scaled by employment rate; 16 = a 36 h week, paid as 36 h: 1 FTE in
+            Case D = one 4-on/3-off line; group decision 1 Dec), 1-6 consecutive working days, 1-6 consecutive per
+            shift type, 0-16 per shift type, no identical weekends.
+            Sensitivities on the command line: "week38" (38 h, 12-17 shifts) and "week40" (40 h, prof: "+-40 hrs", 12-18).  */
 
-double WEEK_HOURS = 38.0;   ///< DMB Group 3: full-time week, 38 h (Belgian care sector, 1 FTE in Case D); "week40" = 40 h (prof: +-40)
+const double BASE_WEEK_HOURS = 36.0;   ///< DMB Group 3: full-time week, 36 h paid as 36 h (1 FTE in Case D = one 4/3 line)
+double WEEK_HOURS = BASE_WEEK_HOURS;   ///< sensitivities: "week38" = 38 h, "week40" = 40 h (prof: +-40)
 
 #define NURSES 100
 #define DAYS 30
@@ -330,7 +332,7 @@ void read_monthly_roster_rules()
         
         /// Read the min/max number of assignments over the complete scheduling period
         fscanf(input, "%d %d", &min_ass[k], &max_ass[k]);
-        if (WEEK_HOURS > 38.5) max_ass[k] = (int) lround(WEEK_HOURS * 4 / 9);   ///< sensitivity "week40": 18 instead of 17
+        if (fabs(WEEK_HOURS - BASE_WEEK_HOURS) > 0.1) max_ass[k] = (int) lround(WEEK_HOURS * 4 / 9);   ///< sensitivity: 17 (38 h) or 18 (40 h) instead of 16
         /// Calculate the proportional number of assignments according to the percentage of employment
         /// FIX G3-4: round instead of truncating int * float
         min_ass[k] = (int) lround(min_ass[k] * nurse_percent_employment[k]);
@@ -1223,18 +1225,18 @@ void procedure()
    the vertical exchange phase consists of swapping assignments between nurses", taking all quality
    measures into account. Quality = penalty costs of table 9.18 (exhibit 5):
      minimum coverage 100 per missing nurse (kept hard), wishes 1-9 and leave 100 (Table 20 scores),
-     surplus above the minimum 20 per nurse, fairness 5 per shift away from 16.9 x employment rate (38 h/week),
+     surplus above the minimum 20 per nurse, fairness 5 per shift away from 16 x employment rate (36 h/week),
      compliance with the cyclical roster: "to be decided" -> LAMBDA per day that differs (command line).
    Moves (first improvement, repeated until no move improves):
      H1  one nurse, one day: other shift or day off / work instead of day off
      H2  one nurse: move a working day to a day off (same or other shift)
      V   one day, two nurses: swap their assignments
-   Every move keeps all hard rules of step 5 (availability, rest (incl. 11 h), max 6 days in a row, 12-17 shifts,
+   Every move keeps all hard rules of step 5 (availability, rest (incl. 11 h), max 6 days in a row, 12-16 shifts,
    minimum coverage, minimum type 1).
    =================================================================================== */
 
 const double W_SURPLUS = 20.0, W_FAIR = 5.0;   ///< table 9.18
-double POSTULATED = WEEK_HOURS * 4 / 9;          ///< postulated shifts per 28 days for a full-time nurse: 16.9 shifts of 9 h (38 h)
+double POSTULATED = WEEK_HOURS * 4 / 9;          ///< postulated shifts per 28 days for a full-time nurse: 16 shifts of 9 h (36 h)
 double LAMBDA = 1.0;                            ///< compliance with the cyclical roster ("to be decided")
 int cnt[DAYS][SHIFTS], cnt1[DAYS][SHIFTS];      ///< scheduled nurses / type 1 nurses per day and shift
 
@@ -1548,6 +1550,7 @@ int main (int argc, char * const argv[])
     bool improve = (argc > 2) && (strcmp(argv[2], "improve") == 0);
     if (improve) { DIR_MONTHLY = DIR_STEP6;  if (argc > 3) LAMBDA = atof(argv[3]); }
     for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "rest6") == 0) REST_11H = false;   ///< sensitivity: case text (late -> early allowed)
+    for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "week38") == 0) { WEEK_HOURS = 38.0;  POSTULATED = WEEK_HOURS * 4 / 9; }
     for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "week40") == 0) { WEEK_HOURS = 40.0;  POSTULATED = WEEK_HOURS * 4 / 9; }
     for (int a = 2; a < argc; a++)  if (strncmp(argv[a], "penday=", 7) == 0) PEN_DAY = atoi(argv[a] + 7);   ///< sensitivity step 1
     bool use_plan = false;   ///< ./roster A assign 4 plan: hires of the integrated model (Hire_plan_dpt_X.txt) instead of CONTRACT

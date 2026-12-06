@@ -50,7 +50,8 @@ def main(buffers):
                 row = {"buffer": b, "dept": d, "hires": pl["hires"], "hired FTE": pl["hired FTE"], "nurses": len(st),
                        "solver": pl["status"], "penalty 9.18": k["TOTAL penalty table 9.18"],
                        "below min / above max": k["nurses below min / above max"],
-                       "contract / year": c["contract / year"], "budget B": c["budget B"],
+                       "contract / year": c["contract / year"], "total incl. overhead / year": c["total incl. overhead / year"],
+                       "budget B": c["budget B"],
                        **{x: y for x, y in er.sickness_test(d, r, st, runs=200).items() if x != "dept"},
                        **{x: y for x, y in er.sickness_test_callin(d, r, st).items() if x != "dept"}}
                 if w is None:

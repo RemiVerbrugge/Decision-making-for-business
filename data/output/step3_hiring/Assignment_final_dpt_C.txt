@@ -35,3 +35,4 @@ nurse	type	employment	line	status
 301C034	1	1.00	L3	hired
 301C035	1	1.00	L6	hired
 301C036	1	1.00	N1	hired
+301C037	1	1.00	N7	hired

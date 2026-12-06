@@ -1,13 +1,13 @@
-variant,dept,hires,hired FTE,solver,penalty 9.18,contract / year,budget B,shift-days below minimum after call-in (%),call-ins per month
-full-time only,A,31,31.0,Optimization terminated successfully,7428,2073480,2445413,0.0,65.0
-full-time only,B,13,13.0,Optimization terminated successfully,3952,1252129,1548530,0.02,37.8
-full-time only,C,3,3.0,Optimization terminated successfully,3215,1093059,1281042,0.08,28.1
-full-time only,D,15,15.0,Optimization terminated successfully,6177,1933182,2574350,0.04,58.1
-no half-time (1.00 / 0.75),A,34,30.5,Optimization terminated successfully,7814,2056853,2445413,0.0,64.6
-no half-time (1.00 / 0.75),B,16,13.0,Optimization terminated successfully,4427,1254201,1548530,0.0,37.9
-no half-time (1.00 / 0.75),C,3,3.0,Optimization terminated successfully,3215,1093059,1281042,0.08,28.1
-no half-time (1.00 / 0.75),D,17,14.0,Optimization terminated successfully,6339,1901656,2574350,0.0,57.6
-free (1.00 / 0.75 / 0.50) = base,A,37,30.25,Optimization terminated successfully,8291,2048879,2445413,0.0,64.3
-free (1.00 / 0.75 / 0.50) = base,B,19,12.75,Optimization terminated successfully,4852,1246716,1548530,0.0,38.4
-free (1.00 / 0.75 / 0.50) = base,C,3,3.0,Optimization terminated successfully,3215,1093059,1281042,0.08,28.1
-free (1.00 / 0.75 / 0.50) = base,D,20,13.75,Optimization terminated successfully,6763,1891813,2574350,0.0,56.4
+variant,dept,hires,hired FTE,solver,penalty 9.18,contract / year,total incl. overhead / year,budget B,shift-days below minimum after call-in (%),call-ins per month
+full-time only,A,35,35.0,Optimization terminated successfully,8230,2090014,2270014,2445413,0.0,64.5
+full-time only,B,15,15.0,Optimization terminated successfully,4449,1245295,1425295,1548530,0.0,36.8
+full-time only,C,4,4.0,Optimization terminated successfully,3424,1081801,1261801,1281042,0.01,26.8
+full-time only,D,17,17.0,Optimization terminated successfully,6503,1900047,2080047,2574350,0.0,54.0
+no half-time (1.00 / 0.75),A,36,34.25,Optimization terminated successfully,8251,2068080,2248080,2445413,0.0,64.4
+no half-time (1.00 / 0.75),B,15,15.0,Optimization terminated successfully,4449,1245295,1425295,1548530,0.0,36.8
+no half-time (1.00 / 0.75),C,4,4.0,Time limit reached,3424,1081801,1261801,1281042,0.01,26.8
+no half-time (1.00 / 0.75),D,20,17.0,Optimization terminated successfully,7019,1896988,2076988,2574350,0.0,52.0
+free (1.00 / 0.75 / 0.50) = base,A,39,34.25,Optimization terminated successfully,8730,2067042,2247042,2445413,0.0,64.2
+free (1.00 / 0.75 / 0.50) = base,B,16,15.0,Optimization terminated successfully,4641,1245964,1425964,1548530,0.0,36.0
+free (1.00 / 0.75 / 0.50) = base,C,4,4.0,Time limit reached,3424,1081801,1261801,1281042,0.01,26.8
+free (1.00 / 0.75 / 0.50) = base,D,20,17.0,Optimization terminated successfully,6996,1896837,2076837,2574350,0.0,52.7
