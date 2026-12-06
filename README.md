@@ -15,6 +15,7 @@ scripts/case_e_tools.py      helper functions for the notebook
 scripts/exact_roster.py      exact MILP model (HiGHS via scipy): benchmark, policy dial, fairness, hiring + rostering,
                              hire plan (our advice), buffer tests with call-in, release/transfer capacity
 scripts/buffer_sweep.py      full pipeline for several buffer levels -> data/output/analysis/buffer_sweep.csv
+scripts/extension_grid.py   extension (sickness and call-ins): buffer x call-in rule x sickness -> analysis/extension_grid.csv
 scripts/workweek_sweep.py    full pipeline for a 36 (base) / 38 / 40 h week -> analysis/workweek_sweep.csv
 scripts/contract_mix.py      full pipeline for three contract mixes -> analysis/contract_mix.csv
 scripts/write_output_excel.py  writes data/output/CaseE_Output.xlsx in the layout of the official output template
