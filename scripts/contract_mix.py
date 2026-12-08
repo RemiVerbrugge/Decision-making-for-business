@@ -14,6 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import exact_roster as er  # noqa: E402
 
+RUN_DEPTS = __import__("os").environ.get("DMB_DEPTS", "ABCD")   # e.g. DMB_DEPTS=BCD to rerun only changed departments
+
 OUT = Path("data/output/analysis/contract_mix.csv")
 VARIANTS = {"full-time only": ((1.0, 1, 8), (1.0, 2, 45)),
             "no half-time (1.00 / 0.75)": ((1.0, 1, 8), (1.0, 2, 45), (0.75, 2, 15)),
@@ -33,8 +35,8 @@ def main():
     rows = []
     for name, cand in VARIANTS.items():
         with ProcessPoolExecutor(4) as ex:
-            plans = list(ex.map(plan, [(d, cand) for d in "ABCD"]))
-        for d, pl in zip("ABCD", plans):
+            plans = list(ex.map(plan, [(d, cand) for d in RUN_DEPTS]))
+        for d, pl in zip(RUN_DEPTS, plans):
             for args in (["assign", "4", "plan"], [], ["improve", "1"]):
                 subprocess.run(["./build/roster", d, *args], capture_output=True, check=True)
             st, _, _ = er.load(d)

@@ -1,26 +1,26 @@
-nurse	type	employment	stipulation	T1_E1	T2_E2	T2_E3	T1_E4	T2_E5	T2_E6	T2_E7	T2_L1	T1_L2	T2_L3	T2_L4	T2_L5	T1_L6	T2_L7	T1_N1	T2_N2	T1_N3	T2_N4	T1_N5	T2_N6	T1_N7
-301B001	1	0.50	/	0	-	-	0	-	-	-	-	0	-	-	-	0	-	0	-	0	-	0	-	0
-301B002	1	1.00	Preference for early shifts	0	-	-	0	-	-	-	-	5	-	-	-	5	-	5	-	5	-	5	-	5
-301B003	1	1.00	No early shifts	10	-	-	10	-	-	-	-	0	-	-	-	0	-	0	-	0	-	0	-	0
-301B004	1	1.00	Preference for early shifts	0	-	-	0	-	-	-	-	5	-	-	-	5	-	5	-	5	-	5	-	5
-301B005	1	1.00	Preference for late shifts	5	-	-	5	-	-	-	-	0	-	-	-	0	-	5	-	5	-	5	-	5
-301B006	1	1.00	No early shifts	10	-	-	10	-	-	-	-	0	-	-	-	0	-	0	-	0	-	0	-	0
-301B007	1	0.75	/	0	-	-	0	-	-	-	-	0	-	-	-	0	-	0	-	0	-	0	-	0
-301B008	1	1.00	Preference for weekend day off	0	-	-	2	-	-	-	-	0	-	-	-	2	-	0	-	1	-	2	-	1
-301B009	1	1.00	/	0	-	-	0	-	-	-	-	0	-	-	-	0	-	0	-	0	-	0	-	0
-302B010	2	1.00	/	-	0	0	-	0	0	0	0	-	0	0	0	-	0	-	0	-	0	-	0	-
-302B011	2	0.75	/	-	0	0	-	0	0	0	0	-	0	0	0	-	0	-	0	-	0	-	0	-
-302B012	2	0.75	Preference for Tuesday day off, Thursday day on	-	1	0	-	1	2	2	1	-	0	0	1	-	2	-	1	-	0	-	2	-
-302B013	2	1.00	Preference Monday day off	-	0	0	-	1	1	1	1	-	0	0	1	-	1	-	0	-	0	-	1	-
-302B014	2	0.50	/	-	0	0	-	0	0	0	0	-	0	0	0	-	0	-	0	-	0	-	0	-
-302B015	2	1.00	Preference for Thursday and Friday day off	-	2	2	-	1	0	0	1	-	2	2	1	-	0	-	2	-	2	-	0	-
-302B016	2	0.75	Preference for weekend day off	-	0	1	-	2	2	1	0	-	1	2	2	-	1	-	0	-	2	-	2	-
-302B017	2	1.00	No weekend shifts	-	0	10	-	10	10	10	0	-	10	10	10	-	10	-	0	-	10	-	10	-
-302B018	2	1.00	/	-	0	0	-	0	0	0	0	-	0	0	0	-	0	-	0	-	0	-	0	-
-302B019	2	1.00	Preference for weekend day on	-	2	1	-	0	0	1	2	-	1	0	0	-	1	-	2	-	0	-	0	-
-302B020	2	0.75	/	-	0	0	-	0	0	0	0	-	0	0	0	-	0	-	0	-	0	-	0	-
-302B021	2	1.00	/	-	0	0	-	0	0	0	0	-	0	0	0	-	0	-	0	-	0	-	0	-
-302B022	2	0.75	Preference for weekend day off	-	0	1	-	2	2	1	0	-	1	2	2	-	1	-	0	-	2	-	2	-
-302B023	2	1.00	No weekend shifts	-	0	10	-	10	10	10	0	-	10	10	10	-	10	-	0	-	10	-	10	-
-302B024	2	1.00	/	-	0	0	-	0	0	0	0	-	0	0	0	-	0	-	0	-	0	-	0	-
-302B025	2	1.00	/	-	0	0	-	0	0	0	0	-	0	0	0	-	0	-	0	-	0	-	0	-
+nurse	type	employment	stipulation	T1_E1	T2_E1	T2_E2	T2_E3	T1_E4	T2_E5	T2_E6	T2_E7	T1_L1	T2_L1	T2_L2	T2_L3	T2_L4	T1_L5	T2_L6	T2_L7	T1_N1	T1_N2	T2_N2	T2_N3	T2_N4	T1_N5	T2_N6	T2_N7
+301B001	1	0.50	/	0	-	-	-	0	-	-	-	0	-	-	-	-	0	-	-	0	0	-	-	-	0	-	-
+301B002	1	1.00	Preference for early shifts	0	-	-	-	0	-	-	-	5	-	-	-	-	5	-	-	5	5	-	-	-	5	-	-
+301B003	1	1.00	No early shifts	10	-	-	-	10	-	-	-	0	-	-	-	-	0	-	-	0	0	-	-	-	0	-	-
+301B004	1	1.00	Preference for early shifts	0	-	-	-	0	-	-	-	5	-	-	-	-	5	-	-	5	5	-	-	-	5	-	-
+301B005	1	1.00	Preference for late shifts	5	-	-	-	5	-	-	-	0	-	-	-	-	0	-	-	5	5	-	-	-	5	-	-
+301B006	1	1.00	No early shifts	10	-	-	-	10	-	-	-	0	-	-	-	-	0	-	-	0	0	-	-	-	0	-	-
+301B007	1	0.75	/	0	-	-	-	0	-	-	-	0	-	-	-	-	0	-	-	0	0	-	-	-	0	-	-
+301B008	1	1.00	Preference for weekend day off	0	-	-	-	2	-	-	-	0	-	-	-	-	2	-	-	0	0	-	-	-	2	-	-
+301B009	1	1.00	/	0	-	-	-	0	-	-	-	0	-	-	-	-	0	-	-	0	0	-	-	-	0	-	-
+302B010	2	1.00	/	-	0	0	0	-	0	0	0	-	0	0	0	0	-	0	0	-	-	0	0	0	-	0	0
+302B011	2	0.75	/	-	0	0	0	-	0	0	0	-	0	0	0	0	-	0	0	-	-	0	0	0	-	0	0
+302B012	2	0.75	Preference for Tuesday day off, Thursday day on	-	1	1	0	-	1	2	2	-	1	1	0	0	-	2	2	-	-	1	0	0	-	2	2
+302B013	2	1.00	Preference Monday day off	-	1	0	0	-	1	1	1	-	1	0	0	0	-	1	1	-	-	0	0	0	-	1	1
+302B014	2	0.50	/	-	0	0	0	-	0	0	0	-	0	0	0	0	-	0	0	-	-	0	0	0	-	0	0
+302B015	2	1.00	Preference for Thursday and Friday day off	-	1	2	2	-	1	0	0	-	1	2	2	2	-	0	0	-	-	2	2	2	-	0	0
+302B016	2	0.75	Preference for weekend day off	-	0	0	1	-	2	2	1	-	0	0	1	2	-	2	1	-	-	0	1	2	-	2	1
+302B017	2	1.00	No weekend shifts	-	0	0	10	-	10	10	10	-	0	0	10	10	-	10	10	-	-	0	10	10	-	10	10
+302B018	2	1.00	/	-	0	0	0	-	0	0	0	-	0	0	0	0	-	0	0	-	-	0	0	0	-	0	0
+302B019	2	1.00	Preference for weekend day on	-	2	2	1	-	0	0	1	-	2	2	1	0	-	0	1	-	-	2	1	0	-	0	1
+302B020	2	0.75	/	-	0	0	0	-	0	0	0	-	0	0	0	0	-	0	0	-	-	0	0	0	-	0	0
+302B021	2	1.00	/	-	0	0	0	-	0	0	0	-	0	0	0	0	-	0	0	-	-	0	0	0	-	0	0
+302B022	2	0.75	Preference for weekend day off	-	0	0	1	-	2	2	1	-	0	0	1	2	-	2	1	-	-	0	1	2	-	2	1
+302B023	2	1.00	No weekend shifts	-	0	0	10	-	10	10	10	-	0	0	10	10	-	10	10	-	-	0	10	10	-	10	10
+302B024	2	1.00	/	-	0	0	0	-	0	0	0	-	0	0	0	0	-	0	0	-	-	0	0	0	-	0	0
+302B025	2	1.00	/	-	0	0	0	-	0	0	0	-	0	0	0	0	-	0	0	-	-	0	0	0	-	0	0

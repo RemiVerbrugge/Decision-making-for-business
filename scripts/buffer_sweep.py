@@ -20,6 +20,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import exact_roster as er  # noqa: E402
 
+RUN_DEPTS = __import__("os").environ.get("DMB_DEPTS", "ABCD")   # e.g. DMB_DEPTS=BCD to rerun only changed departments
+
 OUT = Path("data/output/analysis/buffer_sweep.csv")
 BASE = 0.25
 
@@ -40,8 +42,8 @@ def main(buffers):
         w = None
         for b in buffers:
             with ProcessPoolExecutor(4) as ex:
-                plans = list(ex.map(plan, [(d, b) for d in "ABCD"]))
-            for d, pl in zip("ABCD", plans):
+                plans = list(ex.map(plan, [(d, b) for d in RUN_DEPTS]))
+            for d, pl in zip(RUN_DEPTS, plans):
                 pipeline(d)
                 st, _, _ = er.load(d)
                 r = er.read_roster(f"data/output/step6_improved_roster/Monthly_Roster_dpt_{d}.txt", st)
@@ -63,8 +65,8 @@ def main(buffers):
                 print(row, flush=True)
     if BASE not in buffers or buffers[-1] != BASE:          # leave the advised roster in data/output
         with ProcessPoolExecutor(4) as ex:
-            list(ex.map(plan, [(d, BASE) for d in "ABCD"]))
-        for d in "ABCD":
+            list(ex.map(plan, [(d, BASE) for d in RUN_DEPTS]))
+        for d in RUN_DEPTS:
             pipeline(d)
 
 

@@ -1,49 +1,52 @@
 nurse	type	employment	stipulation	line	score
-301B001	1	0.50	/	L2	0
-301B002	1	1.00	Preference for early shifts	E4	0
-301B003	1	1.00	No early shifts	L6	0
+301B001	1	0.50	/	N2	0
+301B002	1	1.00	Preference for early shifts	E1	0
+301B003	1	1.00	No early shifts	L1	0
 301B004	1	1.00	Preference for early shifts	E4	0
-301B005	1	1.00	Preference for late shifts	L2	0
+301B005	1	1.00	Preference for late shifts	L1	0
 301B006	1	1.00	No early shifts	N5	0
-301B007	1	0.75	/	L6	0
-301B008	1	1.00	Preference for weekend day off	L2	0
-301B009	1	1.00	/	N1	0
-302B010	2	1.00	/	N2	0
-302B011	2	0.75	/	N4	0
-302B012	2	0.75	Preference for Tuesday day off, Thursday day on	L4	0
-302B013	2	1.00	Preference Monday day off	L4	0
-302B014	2	0.50	/	E6	0
-302B015	2	1.00	Preference for Thursday and Friday day off	E6	0
-302B016	2	0.75	Preference for weekend day off	L1	0
-302B017	2	1.00	No weekend shifts	E2	0
-302B018	2	1.00	/	E5	0
-302B019	2	1.00	Preference for weekend day on	N6	0
+301B007	1	0.75	/	L5	0
+301B008	1	1.00	Preference for weekend day off	N1	0
+301B009	1	1.00	/	L5	0
+302B010	2	1.00	/	L7	0
+302B011	2	0.75	/	L6	0
+302B012	2	0.75	Preference for Tuesday day off, Thursday day on	E3	0
+302B013	2	1.00	Preference Monday day off	N3	0
+302B014	2	0.50	/	N4	0
+302B015	2	1.00	Preference for Thursday and Friday day off	E7	0
+302B016	2	0.75	Preference for weekend day off	L2	0
+302B017	2	1.00	No weekend shifts	L1	0
+302B018	2	1.00	/	L7	0
+302B019	2	1.00	Preference for weekend day on	E5	0
 302B020	2	0.75	/	E3	0
-302B021	2	1.00	/	L5	0
-302B022	2	0.75	Preference for weekend day off	E2	0
+302B021	2	1.00	/	N6	0
+302B022	2	0.75	Preference for weekend day off	E1	0
 302B023	2	1.00	No weekend shifts	N2	0
-302B024	2	1.00	/	L1	0
-302B025	2	1.00	/	N6	0
+302B024	2	1.00	/	N7	0
+302B025	2	1.00	/	E2	0
 
 type	line	budget	assigned	open
-1	E1	2.00	0.00	2.00
-1	E4	2.00	2.00	0.00
-1	L2	2.00	2.50	-0.50
-1	L6	2.00	1.75	0.25
+1	E1	2.00	1.00	1.00
+1	E4	2.00	1.00	1.00
+1	L1	2.00	2.00	0.00
+1	L5	2.00	1.75	0.25
 1	N1	1.00	1.00	0.00
-1	N3	1.00	0.00	1.00
-1	N5	1.00	1.00	0.00
-1	N7	1.00	0.00	1.00
-2	E2	2.00	1.75	0.25
-2	E3	2.00	0.75	1.25
-2	E5	2.00	1.00	1.00
-2	E6	2.00	1.50	0.50
-2	E7	2.00	0.00	2.00
-2	L1	2.00	1.75	0.25
+1	N2	1.00	0.50	0.50
+1	N5	2.00	1.00	1.00
+2	E1	1.00	0.75	0.25
+2	E2	2.00	1.00	1.00
+2	E3	2.00	1.50	0.50
+2	E5	3.00	1.00	2.00
+2	E6	2.00	0.00	2.00
+2	E7	2.00	1.00	1.00
+2	L1	1.00	1.00	0.00
+2	L2	2.00	0.75	1.25
 2	L3	2.00	0.00	2.00
-2	L4	2.00	1.75	0.25
-2	L5	2.00	1.00	1.00
-2	L7	2.00	0.00	2.00
-2	N2	2.00	2.00	0.00
-2	N4	1.00	0.75	0.25
-2	N6	2.00	2.00	0.00
+2	L4	3.00	0.00	3.00
+2	L6	2.00	0.75	1.25
+2	L7	2.00	2.00	0.00
+2	N2	1.00	1.00	0.00
+2	N3	1.00	1.00	0.00
+2	N4	1.00	0.50	0.50
+2	N6	1.00	1.00	0.00
+2	N7	1.00	1.00	0.00

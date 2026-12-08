@@ -33,7 +33,7 @@ W_SURPLUS, W_FAIR = 20, 5            # table 9.18
 WEEK_HOURS = 36                      # full-time week, paid as 36 h (1 FTE in Case D = one 4/3 line); sensitivity: 38 / 40 (prof: "+-40 hrs")
 POSTULATED = WEEK_HOURS * 4 / 9      # 16 shifts of 9 h per 28 days for a full-time nurse
 MIN_F, MAX_F = 12, 16                # agreed bounds (x employment rate); 16 = 36 h x 4 / 9
-DAY_RATE_FROM_12 = False                # 12:00-21:00 shift (B, C) at the day rate? No: late rate (report 5.4). Sensitivity only.
+DAY_RATE_FROM_12 = True                 # 12:00-21:00 shift (C) at the day rate, as Case C and D in the report (classification in 4.4)
 OVERHEAD = 180000                    # shift overhead per department per year: 3 shift types x EUR 60,000 (C_Input B9);
                                      # counted against budget B (group decision 1 Dec), as in Case D
 
@@ -347,8 +347,8 @@ def wages():
 
 def wage_shifts(dept):
     """Table 9.16 shift name per roster code 1..3, from the start hours in Shift_system_dpt_X.txt:
-    start < 9 -> early, 9-20 -> late, else night. The 12:00-21:00 shift of B and C is paid at the LATE rate
-    (report section 5.4, confirmed 1 Dec); set DAY_RATE_FROM_12 = True for the day-rate variant (-EUR 80k a year)."""
+    start < 9 -> early, 9-14 -> day (if DAY_RATE_FROM_12), 15-20 -> late, else night. The 12:00-21:00 shift of C
+    is paid at the DAY rate, as Case C and D in the report; set DAY_RATE_FROM_12 = False for the late-rate variant (+EUR 80k a year)."""
     v = list(map(int, (INPUT / f"Shift_system_dpt_{dept}.txt").read_text().split()))
     starts = v[2:2 + v[0]]
     return ["E" if h < 9 else "D" if (h < 15 and DAY_RATE_FROM_12) else "L" if h < 21 else "N" for h in starts]

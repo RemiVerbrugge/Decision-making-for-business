@@ -22,6 +22,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import exact_roster as er  # noqa: E402
 
+RUN_DEPTS = __import__("os").environ.get("DMB_DEPTS", "ABCD")   # e.g. DMB_DEPTS=BCD to rerun only changed departments
+
 OUT = Path("data/output/analysis/extension_grid.csv")
 BUFFERS = [0.15, 0.20, 0.25]          # base last
 CALLS = [0, 1, 2, 3]                  # 0 = no call-in arrangement
@@ -37,8 +39,8 @@ def main(buffers):
     rows = []
     for b in buffers:
         with ProcessPoolExecutor(4) as ex:
-            plans = list(ex.map(plan, [(d, b) for d in "ABCD"]))
-        for d, pl in zip("ABCD", plans):
+            plans = list(ex.map(plan, [(d, b) for d in RUN_DEPTS]))
+        for d, pl in zip(RUN_DEPTS, plans):
             for args in (["assign", "4", "plan"], [], ["improve", "1"]):
                 subprocess.run(["./build/roster", d, *args], capture_output=True, check=True)
             st, _, _ = er.load(d)

@@ -18,6 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import exact_roster as er  # noqa: E402
 
+RUN_DEPTS = __import__("os").environ.get("DMB_DEPTS", "ABCD")   # e.g. DMB_DEPTS=BCD to rerun only changed departments
+
 OUT = Path("data/output/analysis/workweek_sweep.csv")
 MAX_SHIFTS = {36: 16, 38: 17, 40: 18}
 BUFFER = 0.25
@@ -41,8 +43,8 @@ def main(weeks):
         er.MAX_F = MAX_SHIFTS[hours]
         er.POSTULATED = hours * 4 / 9
         with ProcessPoolExecutor(4) as ex:
-            plans = list(ex.map(plan, [(hours, d) for d in "ABCD"]))
-        for d, pl in zip("ABCD", plans):
+            plans = list(ex.map(plan, [(hours, d) for d in RUN_DEPTS]))
+        for d, pl in zip(RUN_DEPTS, plans):
             run_cpp(d, hours)
             st, _, _ = er.load(d)
             r = er.read_roster(f"data/output/step6_improved_roster/Monthly_Roster_dpt_{d}.txt", st)

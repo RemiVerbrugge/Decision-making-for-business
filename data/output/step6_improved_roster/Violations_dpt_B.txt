@@ -1,12 +1,7 @@
-The total preference score is 3172.
+The total preference score is 3990.
 The constraint 'maximum number of consecutive working days' is violated 0 times.
 The constraint 'maximum number of consecutive working days per shift type' is violated 0 times.
 The constraint 'minimum number of assignments' is violated 0 times.
 The constraint 'maximum number of assignments' is violated 0 times.
 
 The staffing requirements are violated as follows:
-There are too many nurses in shift 1 on day 7: 7 > 6.
-There are too many nurses in shift 1 on day 16: 7 > 6.
-There are too many nurses in shift 2 on day 18: 7 > 6.
-There are too many nurses in shift 1 on day 23: 8 > 6.
-There are too many nurses in shift 1 on day 27: 7 > 6.

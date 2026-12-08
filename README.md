@@ -46,7 +46,8 @@ python3 -c "import sys; sys.path.insert(0, 'scripts'); import exact_roster as e;
                              # work-week sensitivities: add "week38" or "week40" to any command (base = 36 h)
 ```
 
-Regenerate the input (only needed when the Excel changes):
+Regenerate the input (only needed when the Excel changes; reads both the merged workbook with sheet names like
+`C Output` and older versions with `C_Output`):
 
 ```
 python3 scripts/make_inputs.py "<shared folder>/decision/09_Eindrapport/DMB_Groep3_Model_Final.xlsx" \
@@ -57,25 +58,25 @@ python3 scripts/make_inputs.py "<shared folder>/decision/09_Eindrapport/DMB_Groe
 
 | File | Source |
 |---|---|
-| `Shift_system_dpt_X.txt` | 3 shifts of 9 h, start 6/15/21 in A and D, 6/12/21 in B and C (final Case C, C_Output); MINIMUM coverage (Case C, D_Input) - the monthly roster must meet it |
-| `Cyclic_coverage_dpt_X.txt` | cyclical coverage requirement after the 25% buffer (Case D, D_Input) - the level of the cyclic roster |
-| `Lines_dpt_X.txt` | per line of work: weekly pattern and number of type 1 / type 2 nurses (D_Output_CaseE) |
-| `Cyclic_roster_lines_dpt_X.txt` | anonymous 28-day cyclic roster of Case D, scenario S3 (D_Output_X), reference only |
+| `Shift_system_dpt_X.txt` | 3 shifts of 9 h, start 6/15/21 in A, B and D, 6/12/21 in C (final Case C, C Output); MINIMUM coverage (Case C, D Input) - the monthly roster must meet it |
+| `Cyclic_coverage_dpt_X.txt` | cyclical coverage requirement after the 25% buffer (Case D, D Input) - the level of the cyclic roster |
+| `Lines_dpt_X.txt` | per line of work: weekly pattern and number of type 1 / type 2 nurses (D Output Case E) |
+| `Cyclic_roster_lines_dpt_X.txt` | anonymous 28-day cyclic roster of Case D, scenario S3 (D Output, one block per department), reference only |
 | `Nurses_dpt_X.txt` | current staff: 28 x 5 preferences, employment rate, type (Table 20); "No weekend shifts" contracts (Table 17) get 100 on Saturdays and Sundays |
 | `Nurse_char_dpt_X.txt` | current staff: cyclical preferences / contract stipulations (Table 17) |
 | `Constraints_dpt_X.txt` | agreed values, see below |
 | `Table_9_18_penalty_costs.csv` | penalty costs of the quality measures (exhibit 5, p. 51) |
 | `Table_9_19_surplus_shortage_current.csv` | surpluses and shortages of nurses in the current month (exhibit 5, p. 51) |
-| `Wages_table_9_16.csv` | wage per 9-hour shift by nurse type and shift E / D / L / N, week / weekend (table 9.16); the 12:00-21:00 shift of B and C is paid at the day rate (= early) |
-| `Budget_case_B.csv` | budget per department, chosen Case B variant (D_Input) |
+| `Wages_table_9_16.csv` | wage per 9-hour shift by nurse type and shift E / D / L / N, week / weekend (table 9.16); the 12:00-21:00 shift of C is paid at the day rate (= early) |
+| `Budget_case_B.csv` | budget per department, chosen Case B variant (D Input) |
 
 The template reads shift codes by start time: 6 h = early, 15 h = late, 21 h = night.
 Column D (day shift) of the preference matrix is therefore not used.
 
 ## Choices (agreed by the group)
 
-- Aligned with Case C/D (group workbook `DMB_Groep3_Model_Final.xlsx`, 1 Dec 2026): Case C shift system, Case D scenario
-  S3 (188 lines, 4 on / 3 off, 25% buffer), budget variant V2, 1 FTE = 36 h in both cases, budget margins including
+- Aligned with Case C/D (merged group workbook `DMB_Groep3_Model_Final.xlsx`, 8 Dec 2026, demand of the current surgery schedule):
+  Case C shift system, Case D scenario S3 (186 lines, 4 on / 3 off, 25% buffer), budget variant V2, 1 FTE = 36 h in both cases, budget margins including
   the shift overhead (EUR 60,000 per shift type per department = EUR 180,000 per department), at least 1 type 1 per
   shift at minimum level (Case D: 1 before, 2 after the buffer).
 - Step 0: 1 line = 1 full-time nurse (employment rate 1.00) = 4 x 9 h = 36 h = 1 FTE, as in Case D.
@@ -91,14 +92,15 @@ Column D (day shift) of the preference matrix is therefore not used.
   16 = a 36 h full-time week, paid as 36 h (1 FTE in Case D = one 4-on/3-off line; group decision 1 Dec 2026).
   Fairness is measured against 16 x employment rate. Sensitivities: 38 h (17 shifts, the Belgian full-time week,
   "week38") and 40 h (18, the prof's "+-40 hrs workweek", "week40").
-- Cost: contracts of the final roster (table 9.16, B/C middle shift at the day rate) + shift overhead, against budget B.
+- Cost: contracts of the final roster (table 9.16, C middle shift 12:00-21:00 at the day rate) + shift overhead, against budget B.
 - Staffing advice (step 3 PLAN, notebook D4): start from the current staff and hire only what one model (hiring +
-  rostering) needs for the minimum coverage plus 25% buffer: 70.25 FTE = 79 people in the cheapest contract mix
-  (A 39, B 16, C 4, D 20), or 71 full-time hires for +EUR 0.03M per year; Case D: 188 lines - 118 FTE today = 70 FTE,
-  so both cases agree. Cost EUR 7.01M per year including EUR 0.72M overhead, against EUR 7.85M budget B. Case D's
-  "51 hires" counts every line as one person (188 - 137 people); the 137 people are 118 FTE. The buffer is tested
+  rostering) needs for the minimum coverage plus 25% buffer: 66.75 FTE = 78 people in the cheapest contract mix
+  (A 38, B 21, C 4, D 15), or 68 full-time hires for +EUR 0.04M per year; Case D: 186 lines - 118 FTE today = 68 FTE,
+  so both cases agree. Cost EUR 6.94M per year including EUR 0.72M overhead, against EUR 7.85M budget B (department B
+  EUR 21,000 over its share, as in Case D). Case D's
+  "49 hires" counts every line as one person (186 - 137 people); the 137 people are 118 FTE. The buffer is tested
   with 8.57% sickness absence and call-in of nurses who are off (max 2 per nurse per month). Sensitivities: buffer
-  0-30%, work week 36/38/40 h, contract mix, rest rule.
+  0-40%, work week 36/38/40 h, contract mix, rest rule.
 
 ## Fixes to the template (marked FIX G3-n in src/main.cpp)
 

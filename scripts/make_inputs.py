@@ -47,6 +47,15 @@ CONSTRAINTS = {
 }
 
 
+def sheet(wb, *names):
+    """First sheet that exists: the merged final workbook (8 Dec 2026) uses spaces ("C Output"),
+    older versions underscores ("C_Output")."""
+    for n in names:
+        if n in wb.sheetnames:
+            return wb[n]
+    raise KeyError(f"none of {names} in the workbook")
+
+
 def find_row(ws, label, col=1):
     for r in range(1, ws.max_row + 1):
         if ws.cell(r, col).value == label:
@@ -67,15 +76,16 @@ def main(model_path, exhibits_path, out_dir):
     ex = openpyxl.load_workbook(exhibits_path, data_only=True)
 
     # Shift system (Case C)
-    c = wb["C_Output"]
+    c = sheet(wb, "C Output", "C_Output")
     r = find_row(c, "Number of shifts")
     n_shifts, length = row_values(c, r + 1, 2)
     r = find_row(c, "Start shifts Dep A")
     starts = [row_values(c, r + 1 + k, 4) for k in range(n_shifts)]  # one row per shift, one column per dept
-    # Final Case C: 06/15/21 in A and D, 06/12/21 in B and C (C_Output; the 12:00-21:00 shift is paid at the day rate)
+    # Final Case C (merged workbook, 8 Dec 2026): 06/15/21 in A, B and D, 06/12/21 in C
+    # (C Output; the 12:00-21:00 shift is paid at the day rate)
 
     # Requirements after buffer (Case D)
-    d_in = wb["D_Input"]
+    d_in = sheet(wb, "D Input", "D_Input")
     r = find_row(d_in, "Department")
     req, req_min = {}, {}
     for k in range(4):
@@ -84,7 +94,7 @@ def main(model_path, exhibits_path, out_dir):
         req[vals[0]] = vals[1 + n_shifts:1 + 2 * n_shifts]    # after 25% buffer
 
     # Lines of work with their weekly pattern and nurses per type (D_Output_CaseE)
-    ce = wb["D_Output_CaseE"]
+    ce = sheet(wb, "D Output Case E", "D_Output_CaseE")
     r = find_row(ce, "Line")
     t1_col = {d: 5 + 2 * i for i, d in enumerate(DEPTS)}  # column E = A type 1, F = A type 2, G = B type 1, ...
     code = {"E": 1, "L": 2, "N": 3}
@@ -105,7 +115,7 @@ def main(model_path, exhibits_path, out_dir):
         rows = [row_values(d_in, r + 1 + k, 6) for k in range(6)]
         for key, typ, sh, _, wk, we in rows:
             f.write(f"{typ},{sh},{wk},{we}\n")
-        # Table 9.16 also has a "Day 9-hr shift" at the early rate (exhibit 4): used for the 12:00-21:00 shift in B and C
+        # Table 9.16 also has a "Day 9-hr shift" at the early rate (exhibit 4): used for the 12:00-21:00 shift in C
         for key, typ, sh, _, wk, we in rows:
             if sh == "E":
                 f.write(f"{typ},D,{wk},{we}\n")
@@ -138,9 +148,13 @@ def main(model_path, exhibits_path, out_dir):
         n = n_t1 + sum(pd[d][1] for _, _, _, pd in lines)
 
         # Anonymous cyclic roster (D_Output_X); check: every row is a line pattern repeated 4 times
-        ws = wb[f"D_Output_{d}"]
-        assert ws["A1"].value == n, f"D_Output_{d} has {ws['A1'].value} rows, D_Output_CaseE {n}"
-        rows = [row_values(ws, 4 + k, DAYS) for k in range(n)]
+        if f"D_Output_{d}" in wb.sheetnames:          # older workbook: one sheet per department
+            ws, top = wb[f"D_Output_{d}"], 1
+        else:                                         # merged workbook: one sheet "D Output", one block per department
+            ws = wb["D Output"]
+            top = find_row(ws, f"Department {d} - official template (S3)") + 1
+        assert ws.cell(top, 1).value == n, f"D Output {d} has {ws.cell(top, 1).value} rows, D Output Case E {n}"
+        rows = [row_values(ws, top + 3 + k, DAYS) for k in range(n)]
         weeks = Counter(tuple(w) for _, _, w, pd in lines for _ in range(sum(pd[d])))
         assert Counter(tuple(rw[:7]) for rw in rows) == weeks, f"D_Output_{d} does not match D_Output_CaseE"
         assert all(rw[:7] == rw[7:14] == rw[14:21] == rw[21:28] for rw in rows), "roster is not weekly cyclic"
