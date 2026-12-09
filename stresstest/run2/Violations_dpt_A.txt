@@ -1,0 +1,60 @@
+The total preference score is 7175.
+The constraint 'maximum number of consecutive working days' is violated 0 times.
+The constraint 'maximum number of consecutive working days per shift type' is violated 0 times.
+The constraint 'minimum number of assignments' is violated 0 times.
+The constraint 'maximum number of assignments' is violated 0 times.
+
+The staffing requirements are violated as follows:
+There are too few nurses in shift 1 on day 0: 13 < 14.
+There are too few nurses in shift 2 on day 0: 11 < 14.
+There are too few nurses in shift 1 on day 1: 13 < 14.
+There are too few nurses in shift 2 on day 1: 11 < 14.
+There are too few nurses in shift 3 on day 1: 8 < 10.
+There are too few nurses in shift 1 on day 2: 12 < 14.
+There are too few nurses in shift 2 on day 2: 13 < 14.
+There are too few nurses in shift 1 on day 3: 13 < 14.
+There are too few nurses in shift 2 on day 3: 12 < 14.
+There are too few nurses in shift 2 on day 4: 13 < 14.
+There are too few nurses in shift 1 on day 5: 13 < 14.
+There are too few nurses in shift 2 on day 5: 12 < 14.
+There are too few nurses in shift 1 on day 6: 11 < 14.
+There are too few nurses in shift 2 on day 6: 12 < 14.
+There are too few nurses in shift 2 on day 7: 11 < 14.
+There are too few nurses in shift 1 on day 8: 13 < 14.
+There are too few nurses in shift 2 on day 8: 12 < 14.
+There are too few nurses in shift 1 on day 9: 13 < 14.
+There are too few nurses in shift 2 on day 9: 13 < 14.
+There are too few nurses in shift 3 on day 9: 8 < 10.
+There are too few nurses in shift 2 on day 10: 13 < 14.
+There are too few nurses in shift 1 on day 11: 13 < 14.
+There are too few nurses in shift 2 on day 11: 13 < 14.
+There are too few nurses in shift 2 on day 12: 12 < 14.
+There are too few nurses in shift 2 on day 13: 12 < 14.
+There are too few nurses in shift 1 on day 14: 13 < 14.
+There are too few nurses in shift 2 on day 14: 12 < 14.
+There are too few nurses in shift 2 on day 15: 12 < 14.
+There are too few nurses in shift 3 on day 15: 9 < 10.
+There are too few nurses in shift 1 on day 16: 13 < 14.
+There are too few nurses in shift 3 on day 16: 7 < 10.
+There are too few nurses in shift 1 on day 17: 13 < 14.
+There are too few nurses in shift 2 on day 17: 13 < 14.
+There are too few nurses in shift 3 on day 17: 8 < 10.
+There are too few nurses in shift 1 on day 18: 13 < 14.
+There are too few nurses in shift 2 on day 19: 13 < 14.
+There are too few nurses in shift 1 on day 20: 13 < 14.
+There are too few nurses in shift 2 on day 20: 12 < 14.
+There are too few nurses in shift 3 on day 20: 9 < 10.
+There are too few nurses in shift 2 on day 21: 11 < 14.
+There are too few nurses in shift 1 on day 22: 13 < 14.
+There are too few nurses in shift 2 on day 22: 12 < 14.
+There are too few nurses in shift 3 on day 22: 8 < 10.
+There are too few nurses in shift 1 on day 23: 13 < 14.
+There are too few nurses in shift 2 on day 23: 13 < 14.
+There are too few nurses in shift 3 on day 23: 7 < 10.
+There are too few nurses in shift 1 on day 24: 13 < 14.
+There are too few nurses in shift 2 on day 24: 13 < 14.
+There are too few nurses in shift 3 on day 24: 7 < 10.
+There are too few nurses in shift 1 on day 25: 13 < 14.
+There are too few nurses in shift 2 on day 25: 13 < 14.
+There are too few nurses in shift 2 on day 26: 13 < 14.
+There are too few nurses in shift 2 on day 27: 12 < 14.

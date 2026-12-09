@@ -1,0 +1,2 @@
+0.0857 {'dept': 'A', 'shift-days below minimum (%)': 60.9, 'missing nurses per month': 76.9} {'dept': 'A', 'shift-days below minimum after call-in (%)': 0.22, 'call-ins per month': 76.7, 'phone calls per month': 76.7}
+0.12 {'dept': 'A', 'shift-days below minimum (%)': 73.6, 'missing nurses per month': 107.7} {'dept': 'A', 'shift-days below minimum after call-in (%)': 3.78, 'call-ins per month': 102.6, 'phone calls per month': 102.6}
