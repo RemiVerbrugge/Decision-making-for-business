@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>body{margin:0;background:#fff;font-family:Arial,'Liberation Sans',sans-serif}#fig{width:726px}text{font-family:Arial,'Liberation Sans',sans-serif}</style></head><body>
+<div id="fig">
+<svg width="726" height="330" viewBox="0 0 726 330" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1c2a4a"/></marker></defs>
+  <!-- left -->
+  <rect x="10" y="30" width="186" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="26" y="54" font-size="14" font-weight="700" fill="#1c2a4a">Nursing tasks</text>
+  <text x="26" y="74" font-size="11.5" fill="#374151">task list, acuity mix, length of</text>
+  <text x="26" y="92" font-size="11.5" fill="#374151">stay, walking distances (2018)</text>
+
+  <rect x="10" y="126" width="186" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="26" y="150" font-size="14" font-weight="700" fill="#1c2a4a">Spending 2005–2025</text>
+  <text x="26" y="170" font-size="11.5" fill="#374151">actual spending per department,</text>
+  <text x="26" y="188" font-size="11.5" fill="#374151">finance records</text>
+
+  <rect x="10" y="222" width="186" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="26" y="246" font-size="14" font-weight="700" fill="#1c2a4a">Demand 2026</text>
+  <text x="26" y="266" font-size="11.5" fill="#374151">weekly demand of Case A at</text>
+  <text x="26" y="284" font-size="11.5" fill="#374151">60/53 and 66/55</text>
+
+  <!-- middle -->
+  <rect x="242" y="30" width="192" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="258" y="54" font-size="14" font-weight="700" fill="#1c2a4a">Historical workload</text>
+  <text x="258" y="74" font-size="11.5" fill="#374151">workload per admission ×</text>
+  <text x="258" y="92" font-size="11.5" fill="#374151">yearly admissions, 2005–2025</text>
+
+  <rect x="242" y="126" width="192" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="258" y="150" font-size="14" font-weight="700" fill="#1c2a4a">Regression 2018–2025</text>
+  <text x="258" y="170" font-size="11.5" fill="#374151">spending = fixed cost +</text>
+  <text x="258" y="188" font-size="11.5" fill="#374151">cost per unit × workload</text>
+
+  <rect x="242" y="222" width="192" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="258" y="246" font-size="14" font-weight="700" fill="#1c2a4a">Expected cost 2026</text>
+  <text x="258" y="266" font-size="11.5" fill="#374151">per department, for a full</text>
+  <text x="258" y="284" font-size="11.5" fill="#374151">year, at 60/53 and 66/55</text>
+
+  <!-- right -->
+  <rect x="480" y="30" width="236" height="270" rx="8" fill="#1c2a4a"/>
+  <text x="498" y="58" font-size="15" font-weight="700" fill="#fff">LP model (OpenSolver)</text>
+  <text x="498" y="92" font-size="13" font-weight="700" fill="#ffffff">Decision</text>
+  <text x="498" y="110" font-size="12" fill="#e6ebf4">the budget of every department</text>
+  <text x="498" y="145" font-size="13" font-weight="700" fill="#ffffff">Objective</text>
+  <text x="498" y="163" font-size="12" fill="#e6ebf4">minimise the weighted shortfall</text>
+  <text x="498" y="180" font-size="12" fill="#e6ebf4">against the 66/55 cost, with the</text>
+  <text x="498" y="197" font-size="12" fill="#e6ebf4">hospital's priority weights</text>
+  <text x="498" y="232" font-size="13" font-weight="700" fill="#ffffff">Constraints</text>
+  <text x="498" y="250" font-size="12" fill="#e6ebf4">the total stays within the budget;</text>
+  <text x="498" y="267" font-size="12" fill="#e6ebf4">every department receives at</text>
+  <text x="498" y="284" font-size="12" fill="#e6ebf4">least its 60/53 cost</text>
+
+  <!-- arrows -->
+  <path d="M196 69 H240" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M196 165 H240" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M196 261 H240" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M338 108 V124" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M338 204 V220" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M434 261 H478" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+</svg>
+</div></body></html>

@@ -1,14 +1,14 @@
 from common import *
 import matplotlib.pyplot as plt
 fig,ax=plt.subplots(figsize=(10,4.3))
-B=7.849335; P=6.94; R=0.375616; F=0.04
+B=7.849335; P=6.94; R=0.330639; F=0.04
 rows=[('Spent in 2025',7.70,'#c9cfd8',None,'our plan saves €0.76 M'),
       ('Budget 2026 (Case B)',B,'#c9cfd8',None,''),
       None,
       ('Our plan',P,NAVY,None,'€0.91 M below budget'),
-      ('with a 30% reserve',P,NAVY,R,'€0.53 M below budget'),
+      ('with a 30% reserve',P,NAVY,R,f'€{B-P-R:.2f} M below budget'),
       ('with full-time hires only',P,NAVY,F,'€0.87 M below budget'),
-      ('with both options',P,NAVY,R+F,'€0.49 M below budget')]
+      ('with both options',P,NAVY,R+F,f'€{B-P-R-F:.2f} M below budget')]
 ys=[]; y=len(rows)-1; labs=[]
 for r in rows:
     if r is None: y-=0.5; continue

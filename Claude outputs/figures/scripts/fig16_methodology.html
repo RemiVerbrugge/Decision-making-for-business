@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>body{margin:0;background:#fff;font-family:Arial,'Liberation Sans',sans-serif}#fig{width:726px}text{font-family:Arial,'Liberation Sans',sans-serif}</style></head><body>
+<div id="fig">
+<svg width="726" height="345" viewBox="0 0 726 345" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1c2a4a"/></marker></defs>
+  <!-- left -->
+  <rect x="10" y="30" width="186" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="26" y="54" font-size="14" font-weight="700" fill="#1c2a4a">Demand per block</text>
+  <text x="26" y="74" font-size="11.5" fill="#374151">busiest day per 3-hour block</text>
+  <text x="26" y="92" font-size="11.5" fill="#374151">(Case A, current schedule)</text>
+
+  <rect x="10" y="126" width="186" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="26" y="150" font-size="14" font-weight="700" fill="#1c2a4a">Shift options</text>
+  <text x="26" y="170" font-size="11.5" fill="#374151">shifts of 6, 9 and 12 hours,</text>
+  <text x="26" y="188" font-size="11.5" fill="#374151">starting every 3 hours</text>
+
+  <rect x="10" y="222" width="186" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="26" y="246" font-size="14" font-weight="700" fill="#1c2a4a">Wage scales</text>
+  <text x="26" y="266" font-size="11.5" fill="#374151">weekday and weekend rates per</text>
+  <text x="26" y="284" font-size="11.5" fill="#374151">nurse type, from HR</text>
+
+  <!-- middle -->
+  <rect x="242" y="30" width="192" height="174" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="258" y="54" font-size="14" font-weight="700" fill="#1c2a4a">Coverage per shift</text>
+  <text x="258" y="78" font-size="11.5" fill="#374151">which 3-hour blocks each shift</text>
+  <text x="258" y="96" font-size="11.5" fill="#374151">covers; a 9-hour shift counts</text>
+  <text x="258" y="114" font-size="11.5" fill="#374151">for 8 productive hours because</text>
+  <text x="258" y="132" font-size="11.5" fill="#374151">of the paid one-hour break;</text>
+  <text x="258" y="150" font-size="11.5" fill="#374151">the same staffing every day,</text>
+  <text x="258" y="168" font-size="11.5" fill="#374151">so each block is staffed for</text>
+  <text x="258" y="186" font-size="11.5" fill="#374151">its busiest day</text>
+
+  <rect x="242" y="222" width="192" height="78" rx="8" fill="#f6f8fb" stroke="#cfd6e0"/>
+  <text x="258" y="246" font-size="14" font-weight="700" fill="#1c2a4a">Start of the middle shift</text>
+  <text x="258" y="266" font-size="11.5" fill="#374151">chosen per department on the</text>
+  <text x="258" y="284" font-size="11.5" fill="#374151">wage cost of Case D</text>
+
+  <!-- right -->
+  <rect x="480" y="30" width="236" height="285" rx="8" fill="#1c2a4a"/>
+  <text x="498" y="58" font-size="15" font-weight="700" fill="#fff">IP model (OpenSolver)</text>
+  <text x="498" y="92" font-size="13" font-weight="700" fill="#ffffff">Decision</text>
+  <text x="498" y="110" font-size="12" fill="#e6ebf4">which shift types are used and</text>
+  <text x="498" y="127" font-size="12" fill="#e6ebf4">how many nurses work each shift</text>
+  <text x="498" y="162" font-size="13" font-weight="700" fill="#ffffff">Objective</text>
+  <text x="498" y="180" font-size="12" fill="#e6ebf4">fewest labour hours, then lowest</text>
+  <text x="498" y="197" font-size="12" fill="#e6ebf4">policy cost (hours plus overhead</text>
+  <text x="498" y="214" font-size="12" fill="#e6ebf4">per shift type)</text>
+  <text x="498" y="249" font-size="13" font-weight="700" fill="#ffffff">Constraints</text>
+  <text x="498" y="267" font-size="12" fill="#e6ebf4">demand covered in every block;</text>
+  <text x="498" y="284" font-size="12" fill="#e6ebf4">at most 9 hours; no start at 00:00</text>
+  <text x="498" y="301" font-size="12" fill="#e6ebf4">or 03:00</text>
+
+  <!-- arrows -->
+  <path d="M196 69 H240" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M196 165 H240" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M196 261 H240" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M434 117 H478" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M434 261 H478" stroke="#1c2a4a" stroke-width="1.8" marker-end="url(#ah)"/>
+</svg>
+</div></body></html>
