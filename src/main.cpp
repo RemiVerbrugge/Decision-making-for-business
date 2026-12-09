@@ -57,7 +57,11 @@
     Constraints: 12-16 assignments per 28 days (scaled by employment rate; 16 = a 36 h week, paid as 36 h: 1 FTE in
             Case D = one 4-on/3-off line; group decision 1 Dec), 1-6 consecutive working days, 1-6 consecutive per
             shift type, 0-16 per shift type, no identical weekends.
-            Sensitivities on the command line: "week38" (38 h, 12-17 shifts) and "week40" (40 h, prof: "+-40 hrs", 12-18).  */
+            Sensitivities on the command line: "week38" (38 h, 12-17 shifts) and "week40" (40 h, prof: "+-40 hrs", 12-18).
+    Analysis runs (scripts/two_week_cycle.py), never needed for the base roster:
+            "out=DIR"  all step folders under DIR instead of data/output (the base output is not touched)
+            "cycle2w"  lines with a 14-day cycle (5 on / 2 off, 3 on / 4 off) read from DIR/input/Lines_dpt_X.txt (needs out=)
+            "seed=N"   seed of the random number generator instead of 1000 (needs out=)  */
 
 const double BASE_WEEK_HOURS = 36.0;   ///< DMB Group 3: full-time week, 36 h paid as 36 h (1 FTE in Case D = one 4/3 line)
 double WEEK_HOURS = BASE_WEEK_HOURS;   ///< sensitivities: "week38" = 38 h, "week40" = 40 h (prof: +-40)
@@ -75,6 +79,12 @@ const char *DIR_STEP3   = "data/output/step3_hiring/";
 const char *DIR_STEP4   = "data/output/step4_template_input/";
 const char *DIR_MONTHLY = "data/output/step5_monthly_roster/";
 const char *DIR_STEP6   = "data/output/step6_improved_roster/";
+const char *DIR_LINES   = DIR_INPUT;                   ///< Lines_dpt_X.txt; "cycle2w": DIR/input/
+
+/** ANALYSIS OPTIONS (DMB Group 3): defaults = base roster */
+int CYCLE_LEN = 7;          ///< cycle of a line of work in days: 7 (S3, 4 on / 3 off) or 14 ("cycle2w": 5-2 / 3-4)
+unsigned SEED = 1000;       ///< "seed=N"; 1000 = the seed of the template
+std::string OUT_DIRS[8];    ///< storage of the folder names for "out=DIR"
 
 /** GENERIC PROCEDURE VARIABLES */
 double elapsed_time; clock_t start_time; ///< Keep track of CPU time
@@ -572,22 +582,22 @@ std::vector<BudgetComponent> budget;
 void step0_budget()
 {
     budget.clear();
-    strcpy(filename, DIR_INPUT);  strcat(filename, "Lines_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
+    strcpy(filename, DIR_LINES);  strcat(filename, "Lines_dpt_");  strcat(filename, department);  strcat(filename, ".txt");
     input = fopen(filename, "r");
     if (input == NULL) { printf("Cannot open %s\n", filename); exit(1); }
 
     char line[10], shift_letter[4];
-    int week[7], per_type[3];
+    int week[14], per_type[3];
     while (fscanf(input, "%9s %3s", line, shift_letter) == 2)
     {
-        for (i = 0; i < 7; i++)  fscanf(input, "%d", &week[i]);
+        for (i = 0; i < CYCLE_LEN; i++)  fscanf(input, "%d", &week[i]);
         fscanf(input, "%d %d", &per_type[1], &per_type[2]);
         for (int t = 1; t <= 2; t++)
         {
             if (per_type[t] == 0) continue;
             BudgetComponent b;
             b.type = t;  b.line = line;  b.shift_type = shift_letter[0];
-            for (i = 0; i < number_days; i++)  b.pattern.push_back(week[i % 7]);
+            for (i = 0; i < number_days; i++)  b.pattern.push_back(week[i % CYCLE_LEN]);
             b.budget = per_type[t];   ///< 1 line = 1 full-time nurse (employment rate 1.00)
             b.assigned = 0;
             budget.push_back(b);
@@ -694,17 +704,24 @@ void read_nurse_characteristics()
 int preference_score(const Nurse &n, const BudgetComponent &b)
 {
     int score = 0;
-    bool works[7];
-    for (int d = 0; d < 7; d++)  works[d] = (b.pattern[d] != 0);
+    bool works[14], weekend_on = false;
+    for (int d = 0; d < CYCLE_LEN; d++)
+    {
+        works[d] = (b.pattern[d] != 0);
+        if (works[d] && d % 7 >= 5) weekend_on = true;
+    }
 
     if (n.cannot[shift_index(b.shift_type)])                score += PEN_CANNOT;          ///< cannot work this shift type
-    if (n.no_weekend && (works[5] || works[6]))             score += PEN_CANNOT;          ///< cannot work weekends
+    if (n.no_weekend && weekend_on)                         score += PEN_CANNOT;          ///< cannot work weekends (in any week of the cycle)
     if (n.prefers != 0 && n.prefers != b.shift_type)        score += PEN_NOT_PREFERRED;   ///< prefers another shift type
-    for (int d = 0; d < 7; d++)
+    int conflicts = 0;
+    for (int d = 0; d < CYCLE_LEN; d++)
     {
-        if (n.day_off[d] && works[d])                       score += PEN_DAY;             ///< works on a preferred day off
-        if (n.day_on[d] && !works[d])                       score += PEN_DAY;             ///< free on a preferred working day
+        if (n.day_off[d % 7] && works[d])                   conflicts++;                  ///< works on a preferred day off
+        if (n.day_on[d % 7] && !works[d])                   conflicts++;                  ///< free on a preferred working day
     }
+    int weeks = CYCLE_LEN / 7;                                                            ///< 14-day cycle: conflicts per week, rounded up
+    score += PEN_DAY * ((conflicts + weeks - 1) / weeks);
     return score;
 }
 
@@ -1542,6 +1559,26 @@ int main (int argc, char * const argv[])
     
     
     
+    /// Analysis options (scripts/two_week_cycle.py): out=DIR, cycle2w, seed=N. Without them nothing changes.
+    const char *out_root = NULL;
+    for (int a = 2; a < argc; a++)  if (strncmp(argv[a], "out=", 4) == 0) out_root = argv[a] + 4;
+    for (int a = 2; a < argc; a++)  if (strcmp(argv[a], "cycle2w") == 0) CYCLE_LEN = 14;
+    for (int a = 2; a < argc; a++)  if (strncmp(argv[a], "seed=", 5) == 0) SEED = (unsigned) atoi(argv[a] + 5);
+    if ((CYCLE_LEN != 7 || SEED != 1000) && out_root == NULL)
+    { printf("cycle2w and seed=N need out=DIR, so that the base output in data/output is never overwritten\n");  return 1; }
+    if (out_root != NULL)
+    {
+        const char *sub[7] = {"step0_budget/", "step1_preferences/", "step3_hiring/", "step4_template_input/",
+                              "step5_monthly_roster/", "step6_improved_roster/", "input/"};
+        const char **dir[7] = {&DIR_STEP0, &DIR_STEP1, &DIR_STEP3, &DIR_STEP4, &DIR_MONTHLY, &DIR_STEP6, NULL};
+        for (int d = 0; d < 7; d++)
+        {
+            OUT_DIRS[d] = std::string(out_root) + "/" + sub[d];
+            if (dir[d] != NULL) *dir[d] = OUT_DIRS[d].c_str();
+        }
+        if (CYCLE_LEN == 14) DIR_LINES = OUT_DIRS[6].c_str();
+    }
+
     /// FIX G3-7: create the output folders
     const char *dirs[6] = {DIR_STEP0, DIR_STEP1, DIR_STEP3, DIR_STEP4, DIR_MONTHLY, DIR_STEP6};
     for (int d = 0; d < 6; d++)  std::filesystem::create_directories(dirs[d]);
@@ -1560,12 +1597,12 @@ int main (int argc, char * const argv[])
     if ((argc > 2) && (strcmp(argv[2], "assign") == 0))
     {
         int last = (argc > 3) ? atoi(argv[3]) : 4;
-        srand((unsigned) 1000);   ///< same seed as the template
+        srand(SEED);   ///< same seed as the template (1000) unless seed=N
         step0_budget();
         if (last >= 1)
         {
             step1_assign_preferred(false, "LITERAL", "_literal");   ///< case text, for comparison
-            srand((unsigned) 1000);
+            srand(SEED);
             step1_assign_preferred(true, "FIT", "");                 ///< chosen variant, input for step 2
         }
         if (last >= 2) step2_assign_remaining();
@@ -1575,7 +1612,7 @@ int main (int argc, char * const argv[])
     }
     
     /** INITIALISATION */
-    seed = (int)1000;               ///< Initialisation of the seed
+    seed = (int) SEED;              ///< Initialisation of the seed (1000 unless seed=N)
     srand((unsigned) seed);			///< Initialisation of the random number generator
     
 				
