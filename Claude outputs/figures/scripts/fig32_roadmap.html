@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Arial,'Liberation Sans',sans-serif}
+#fig{position:relative;width:1130px;height:440px}
+.m{position:absolute;top:8px;width:70px;text-align:center;font-size:13px;color:#374151}
+.v{position:absolute;top:34px;bottom:6px;border-left:1px solid #e3e7ee}
+.r{position:absolute;left:0;width:190px;text-align:right;font-size:14px;font-weight:700;color:#1c2a4a}
+.r span{color:#6b7280;font-weight:400;margin-right:6px}
+.b{position:absolute;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;line-height:1.3;box-sizing:border-box}
+.d{background:#1c2a4a;color:#fff}.u{background:#2f6fdb;color:#fff}
+.l{background:#f6f8fb;border:1px solid #c9d1dd;color:#1c2a4a}
+.ms{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #1c2a4a;transform:rotate(45deg)}
+.mt{position:absolute;font-size:12px;font-weight:700;color:#1c2a4a;line-height:1.25}
+</style></head><body><div id="fig"></div>
+<script>
+const f=document.getElementById('fig'),X0=210,W=70,top0=48,H=64;
+const x=m=>X0+m*W; // m = months elapsed
+for(let i=0;i<12;i++){f.insertAdjacentHTML('beforeend',`<div class="m" style="left:${x(i)}px">M${i+1}</div>`)}
+for(let i=0;i<=12;i++){f.insertAdjacentHTML('beforeend',`<div class="v" style="left:${x(i)}px"></div>`)}
+const rows=["Prepare","Explain and listen","Recruit and onboard","Pilot","Roll out","Evaluate and anchor"];
+rows.forEach((t,i)=>f.insertAdjacentHTML('beforeend',`<div class="r" style="top:${top0+i*H+13}px"><span>${i+1}</span>${t}</div>`));
+const bar=(row,a,b,txt,c)=>f.insertAdjacentHTML('beforeend',`<div class="b ${c}" style="top:${top0+row*H}px;left:${x(a)+3}px;width:${(b-a)*W-6}px">${txt}</div>`);
+const ms=(row,m,txt,dy=0)=>{const y=top0+row*H+16;f.insertAdjacentHTML('beforeend',`<div class="ms" style="left:${x(m)-7}px;top:${y}px"></div><div class="mt" style="left:${x(m)+16}px;top:${y-2+dy}px">${txt}</div>`)};
+bar(0,0,2,'Steering group','d');
+bar(1,1,4,'Ward sessions and<br>one-to-one talks','d');
+bar(2,1,7,'Hiring with honest vacancies and a buddy for every new nurse','d');
+bar(3,4,7,'Pilot in department C','u');
+bar(4,7,8,'D','u');bar(4,8,9,'B','u');bar(4,9,10.5,'A','u');
+bar(5,7,12,'KPIs and surveys at 3, 6 and 12 months','l');
+ms(0,4,'Call-in agreement<br>with the unions',-6);
+ms(3,7,'Adjust');
+ms(4,10.5,'Whole hospital<br>live',-6);
+</script></body></html>
