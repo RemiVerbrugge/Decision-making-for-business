@@ -11,6 +11,7 @@ Fonts: Arial (Liberation Sans on Linux). PNG at 600 dpi.
 | Figure 28 four rosters | `e2.py` (uses the Canvas of `make_figures.py`) | FigE2_four_rosters.png |
 | Figure 29 weight of the cyclic roster | `e5.py` | FigE5_weight.png |
 | Figure 30 reserve x call-ins | `e3.py` (data/output/analysis/extension_grid.csv) | FigE3_buffer_callin.png |
+| Figure 31 what changes (chapter 7) | `e6.py` (numbers from the report: Cases C, D, E and Table 12) | Figure31_what_changes.png |
 | Figure F.1 roster of department C | `eapp3.py` (includes the checks: minimum staffing, type 1, leave, clauses) | FigE_appendix_roster_C.png |
 
 `e1c.py` is the earlier single-image version of Figure 27 (kept for reference).
