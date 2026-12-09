@@ -1,15 +1,6 @@
-"""Buffer sweep for Case E (DMB Group 3): run the FULL pipeline for several buffer levels.
+"""Run the full pipeline for several buffer levels and save the results.
 
-For each buffer b and department:
-  1. integrated model: current staff + as few hires as possible for minimum coverage x (1 + b)  (write_hire_plan)
-  2. C++: Giano's steps 0-2, step 3 PLAN (these hires on the open lines), step 4, step 5 (vertical), step 6 (improve)
-  3. checks on the final roster: table 9.18 penalty, hard rules, contract cost, sickness test without and with call-in
-
-Usage (from the repository root, after building build/roster):
-  python3 scripts/buffer_sweep.py 0 0.05 0.10 0.15 0.20 0.25 0.30
-Results are appended to data/output/analysis/buffer_sweep.csv (one row per buffer x department).
-At the end the base case (25%) is rebuilt, so data/output holds the advised roster again.
-Takes a few minutes per buffer level.
+Usage: python3 scripts/buffer_sweep.py 0 0.05 0.10 0.15 0.20 0.25 0.30
 """
 import csv
 import subprocess

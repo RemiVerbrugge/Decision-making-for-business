@@ -1,27 +1,5 @@
-"""Build the input files for main.cpp (Case E) from our final Excel and the case exhibits.
-
-Usage:
-    python3 scripts/make_inputs.py <DMB_Groep3_Model_Final.xlsx> <Tables_exhibits.xlsx> [out_dir=data/input]
-
-Sources (nothing is typed in by hand, except the proposed constraints below):
-    C_Output          number of shifts, duration, start times (Case C)
-    D_Input           minimum staffing per shift (Case C) and the cyclical requirement after the 25% buffer (Case D)
-    D_Output_A..D     anonymous cyclic roster, 28 days, codes 0 = off, 1/2/3 = shifts by start time
-    D_Output_CaseE    per line of work: weekly pattern and number of type 1 / type 2 nurses per department
-    Tables_exhibits   Table 20 (preferences, employment rate, nurse type) and Table 17 (cyclical preferences)
-
-Output per department X:
-    Shift_system_dpt_X.txt   template format; requirement = MINIMUM coverage (Case C): the monthly roster must meet it
-    Cyclic_coverage_dpt_X.txt cyclical coverage requirement (after the 25% buffer, Case D): the level of the cyclic roster
-    Cyclic_roster_lines_dpt_X.txt  anonymous cyclic roster of Case D (one row per line); for reference only.
-                             src/main.cpp (./roster X assign) writes Cyclic_roster_dpt_X.txt with one row per nurse
-    Constraints_dpt_X.txt    template format (see CONSTRAINTS)
-    Lines_dpt_X.txt          per line of work: name, shift type, weekly pattern Mon-Sun (7 codes),
-                             number of type 1 and type 2 nurses (copied from D_Output_CaseE)
-    Nurses_dpt_X.txt         current staff in Personnel format (number, 28x5 preferences, employment, type);
-                             "No weekend shifts" contracts (Table 17) get 100 on Saturdays and Sundays,
-                             in exhibit order; Giano's assignment (step 0-3) turns this into Personnel_dpt_X.txt
-    Nurse_char_dpt_X.txt     number, employment, type, cyclical preference text from Table 17
+"""Build the input files in data/input from our Excel model and the case exhibits.
+Usage: python3 scripts/make_inputs.py <model.xlsx> <Tables_exhibits.xlsx> [out_dir]
 """
 import os
 import sys

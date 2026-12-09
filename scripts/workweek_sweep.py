@@ -1,13 +1,5 @@
-"""Work-week sensitivity for Case E (DMB Group 3): the FULL pipeline for a 36, 38 and 40 h full-time week.
-
-Base = 36 h, paid as 36 h (group decision 1 Dec: 1 FTE in Case D = one 4-on/3-off line) = 16 shifts of 9 h per 28 days.
-38 h = the Belgian full-time week in care = 17 shifts; 40 h = the prof's "+-40 hrs workweek" = 18 shifts.
-For each week: integrated hiring model (25% buffer, max shifts = week x 4 / 9) -> C++ steps 0-6 (same maximum
-through the "week38" / "week40" switch, or the base constraints) -> checks on the final roster.
-
-Usage (from the repository root, after building build/roster):
-  python3 scripts/workweek_sweep.py 38 40 36
-Results in data/output/analysis/workweek_sweep.csv. End with 36 so that data/output holds the base roster again.
+"""Sensitivity on the work week (36, 38, 40 h).
+Usage: python3 scripts/workweek_sweep.py 38 40 36
 """
 import csv
 import subprocess

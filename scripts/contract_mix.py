@@ -1,8 +1,4 @@
-"""Contract-mix sensitivity for Case E (DMB Group 3): which contracts may the integrated model hire?
-
-Variants (36 h week, 25% buffer): free = 1.00 / 0.75 / 0.50 (base), no half-time = 1.00 / 0.75, full-time only.
-Full pipeline per variant (hiring model -> C++ steps 0-6 -> checks). Ends with the base variant, so data/output holds
-the base roster again. Results in data/output/analysis/contract_mix.csv.
+"""Sensitivity: which contract types the hiring model may use.
 Usage: python3 scripts/contract_mix.py
 """
 import csv
