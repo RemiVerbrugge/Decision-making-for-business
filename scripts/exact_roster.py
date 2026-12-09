@@ -1,21 +1,5 @@
-"""Exact monthly roster model (MILP, solved with HiGHS via scipy) for Case E - DMB Group 3.
-
-Used next to the C++ code of the case procedure, as a benchmark and for our own analyses:
-  solve_roster(...)   monthly roster for a given staff (same rules as the vertical approach in src/main.cpp)
-  solve_hiring(...)   staffing and rostering in one model: how many nurses to hire (Maenhout & Vanhoucke 2013, Omega)
-  kpis(...)           the quality measures of the case (section 6.2), in the priority order of the head nurse
-
-Model (one department, 28 days, shifts s = E, L, N; x[n,d,s] = 1 if nurse n works shift s on day d):
-  hard   at most one shift per day; leave (preference 100) is never scheduled
-         rest time: no early/late after a night (case) and no early after a late: 11 h rest (Belgian law,
-         KB 12/06/1987; group decision 21/11). Sensitivity rest_11h=False: case text only (late -> early allowed)
-         at most 6 working days in every 7 consecutive days (case: at most six working days a week)
-         minimum coverage per shift (Case C) and at least TYPE1_MIN type 1 nurses per shift
-         12-16 shifts per 28 days, scaled by the employment rate (16 = a 36 h week, paid as 36 h: 1 FTE in Case D =
-         one 4-on/3-off line, group decision 1 Dec; sensitivities 38 h = 17 and 40 h = 18 shifts, prof: "+-40 hrs")
-  objective = penalty costs of table 9.18 (exhibit 5): wishes and leave = Table 20 scores (leave is also hard),
-         surplus above the minimum 20 per nurse, fairness 5 per shift away from 16 x employment rate (36 h),
-         compliance with the cyclical roster "to be decided" = lam per day that differs (our policy dial)
+"""Exact monthly roster model (MILP with HiGHS via scipy), used as benchmark and for the hiring model.
+Main functions: solve_roster, solve_hiring, write_hire_plan, kpis.
 """
 from pathlib import Path
 

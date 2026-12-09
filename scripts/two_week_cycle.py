@@ -1,22 +1,6 @@
-"""Extra analysis for Case E (DMB Group 3): lines of work with a two-week cycle (5 on / 2 off, then 3 on / 4 off)
-against the base S3 lines (4 on / 3 off). Both give 16 shifts of 9 h per 28 days (36 h week, same contracts).
-
-1. Line ILP (Case D step), per department and shift type: number of type 1 / type 2 lines per start day (phase), so that
-   every day meets the cyclical coverage (Cyclic_coverage_dpt_X, after the 25% buffer) with at least 2 type 1 nurses.
-   At least as many type 1 lines per shift type as S3 (more only where 2w needs them); the total is minimised.
-   Validation: with the 4-3 pattern (7 phases) the ILP must find the 186 lines of S3 (A 62, B 41, C 33, D 50).
-2. The C++ pipeline (steps 0-6, hires of the integrated model = Hire_plan, unchanged) for both cycles and several seeds,
-   all output under data/output/analysis/two_week_cycle/ ("out=DIR"); the base output in data/output is never written.
-3. comparison.csv: per department and in total, per cycle: lines, penalty of table 9.18 per component (mean over the seeds)
-   and the total (mean, standard deviation, min, max), cyclic fidelity (deviations by leave vs swaps / other changes),
-   rule violations (exact_roster.kpis), cost per year (lines x wage and the final roster with personnel_cost).
-
-Usage (from the repository root, after building build/roster with g++ -std=c++17 -O2 src/main.cpp -o build/roster):
-  python scripts/two_week_cycle.py            # seeds 1000 1 2 3 4
-  python scripts/two_week_cycle.py 1000 7 9   # other seeds
-Note: the C++ code uses rand(); its sequence depends on the C library (glibc vs Windows), so the 4-3 numbers of a run on
-Windows differ slightly from the base output in the repository (made on Linux / macOS). Both cycles in this script come
-from the same machine and the same seeds, so the comparison is fair.
+"""Compare lines with a two-week cycle (5-2 / 3-4) with the normal 4-3 lines.
+Usage: python scripts/two_week_cycle.py [seeds...]
+Note: results differ slightly between Windows and Mac/Linux because of rand().
 """
 import csv
 import math

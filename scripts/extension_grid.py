@@ -1,17 +1,5 @@
-"""Extension of Case E (DMB Group 3): a model under uncertainty.
-
-Base model: the monthly roster meets the minimum coverage on paper (deterministic).
-Extension: sickness is random. Every scheduled shift is lost with probability `absence`; each gap is filled by calling
-in a colleague who is off and may legally work the shift, at most `max calls` times per nurse per month
-(exact_roster.sickness_test_callin). Decision table for management: buffer level x call-in rule x absence rate ->
-share of shift-days that still fall below the minimum coverage.
-
-For every buffer level the FULL chain is rebuilt (hiring model -> C++ steps 0-6), then the roster is simulated.
-Usage (from the repository root, after building build/roster):
-  python3 scripts/extension_grid.py                  (15%, 20%, 25%)
-  python3 scripts/extension_grid.py 0.10 0.30 0.25   (other levels are added to the same file; end with 0.25)
-Results in data/output/analysis/extension_grid.csv. The base buffer (25%) runs last, so data/output holds the
-advised roster again. Takes about 15 minutes.
+"""Extension: random sickness with call-ins, for different buffer levels.
+Usage: python3 scripts/extension_grid.py [buffers...]   (end with 0.25)
 """
 import csv
 import subprocess

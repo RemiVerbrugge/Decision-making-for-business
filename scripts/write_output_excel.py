@@ -1,14 +1,5 @@
-"""Write the Case E output in the layout of the official output template.
-
-Usage (from the repository root, after ./build/roster X assign and ./build/roster X improve 1):
-    python3 scripts/write_output_excel.py [out=data/output/CaseE_Output.xlsx]
-
-Sheets (same names and positions as the course template):
-    Case E Preferences DepX Output   personnel number + 28 days x (E D L N F); hired nurses: 5 everywhere (case 6.4)
-    Case E Constraints Output        per department a block of 28 rows (assignments, consecutive assignments,
-                                     consecutive / total per shift type for up to 5 shift types, identical weekend)
-    Case E MonthlyRosterDepX Output  header on row 3, one row per nurse: codes 0 = day off, 1/2/3 = shifts in order
-                                     of start time (06:00 early, 15:00 late, 21:00 night) - the roster of step 6
+"""Write the Case E output to an Excel file in the layout of the course template.
+Usage: python3 scripts/write_output_excel.py [out=...]
 """
 import sys
 from pathlib import Path
