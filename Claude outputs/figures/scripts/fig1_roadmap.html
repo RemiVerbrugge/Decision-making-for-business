@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+    body{margin:0;background:#fff;font-family:Arial,'Liberation Sans',sans-serif;}
+  #fig{width:920px;padding:8px 8px 12px 8px;box-sizing:border-box;}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);column-gap:10px;}
+  .band{border-radius:4px;font-size:12.5px;font-weight:600;text-align:center;padding:6px 0;margin-bottom:6px;}
+  .band.g{background:#e4e7ec;color:#1f2937}
+  .band.b{background:#dbe7fb;color:#2f6fdb}
+  .head{border-radius:4px;color:#fff;text-align:center;padding:7px 2px 8px;}
+  .head .t{font-size:14.5px;font-weight:700}
+  .head .s{font-size:10.5px;margin-top:6px;opacity:.95;white-space:nowrap}
+  .dark{background:#1c2a4a}.blue{background:#2f6fdb}
+  .box{margin-top:6px;border:1px solid #c9d1dd;border-radius:6px;background:#f6f8fb;height:136px;
+       display:flex;flex-direction:column;justify-content:space-between;padding:10px 8px 12px;box-sizing:border-box;text-align:center;}
+  .q{font-style:italic;font-size:11.5px;color:#374151;line-height:1.45;flex:1;display:flex;align-items:center;justify-content:center;}
+  .rule{border-top:1px solid #c9d1dd;margin:6px 10px 8px;}
+  .a{font-weight:700;font-size:11.5px;color:#111827;line-height:1.4;min-height:32px;display:flex;align-items:center;justify-content:center;}
+  .passes{display:grid;grid-template-columns:repeat(7,1fr);column-gap:10px;margin-top:6px;position:relative;}
+  .p{position:relative;height:64px}
+  .p svg{position:absolute;left:62%;top:2px}
+  .p .l{position:absolute;left:62%;top:22px;width:100px;transform:translateX(-12%);font-size:10px;color:#2f6fdb;text-align:center;line-height:1.3}
+  .lab{position:absolute;left:0;top:26px;font-size:9.5px;font-style:italic;color:#6b7280}
+</style></head><body>
+<div id="fig">
+  <div class="grid">
+    <div class="band g">Diagnosing the gap</div>
+    <div class="band g" style="grid-column:span 4">Moving the nurses to the demand</div>
+    <div class="band b" style="grid-column:span 2">Proposal and implementation</div>
+  </div>
+  <div class="grid" id="cols"></div>
+  <div class="passes" id="passes"></div>
+</div>
+<script>
+const cols=[
+ ["Case A","Demand side","Can we move<br>the demand<br>to the nurses?","Hardly: −0.5%<br>at best, keep<br>current MSS","dark"],
+ ["Case B","Budget partitioning","Does the<br>money follow<br>the workload?","60/53 floor: €7.85M,<br>B, D → A, C","dark"],
+ ["Case C","Nursing organisation","Do the shifts<br>follow the<br>demand curve?","3 × 9 h,<br>paid break,<br>no night starts","dark"],
+ ["Case D","Department budgeting","How many<br>nurses per<br>department<br>and type?","4 on / 3 off,<br>186 lines<br>incl. 25% reserve","dark"],
+ ["Case E","Shift scheduling","Who works<br>when?","78 hires,<br>28-day roster<br>per nurse","dark"],
+ ["Chapter 7","Proposal","What is the<br>combined plan?","€6.94M a year,<br>€0.91M below<br>the 2026 budget","blue"],
+ ["Chapter 8","Implementation","How do we<br>introduce it?","Phased over<br>12 months","blue"]];
+const passes=["Demand per<br>department and<br>3-hour block","Budget per<br>department","Nurses per<br>shift and<br>department","Weekly lines<br>of work per<br>department","Individual<br>rosters","Plan for the<br>board"];
+const c=document.getElementById('cols');
+cols.forEach(([t,s,q,a,k])=>{c.insertAdjacentHTML('beforeend',`<div><div class="head ${k}"><div class="t">${t}</div><div class="s">${s}</div></div><div class="box"><div class="q">${q}</div><div class="rule"></div><div class="a">${a}</div></div></div>`)});
+const p=document.getElementById('passes');
+const arrow=`<svg width="70" height="18" viewBox="0 0 70 18"><path d="M2 4 Q30 16 60 9" fill="none" stroke="#7ea4e8" stroke-width="1.6"/><path d="M56 4 L64 8.5 L56 13" fill="#7ea4e8"/></svg>`;
+for(let i=0;i<7;i++){
+  if(i<6) p.insertAdjacentHTML('beforeend',`<div class="p">${arrow}<div class="l">${passes[i]}</div>${i==0?'<div class="lab">Passes on:</div>':''}</div>`);
+  else p.insertAdjacentHTML('beforeend','<div class="p"></div>');
+}
+</script>
+</body></html>
