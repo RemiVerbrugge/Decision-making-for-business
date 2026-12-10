@@ -1,0 +1,27 @@
+Type 1 blind spot of the step 6 repair (department D, seed 3) - evidence for appendix A2
+
+Source run: scripts/two_week_cycle.py, 4-3 cycle, C++ tokens out=<runs/4-3_seed3> seed=3
+(data/output/analysis/two_week_cycle/runs/ is not in git; the three files here are unchanged copies):
+  Monthly_Roster_dpt_D.txt   <- runs/4-3_seed3/step6_improved_roster/
+  Personnel_dpt_D.txt        <- runs/4-3_seed3/step4_template_input/   (nurse types)
+  Cyclic_roster_dpt_D.txt    <- runs/4-3_seed3/step4_template_input/   (needed by exact_roster.load)
+
+kpis() of scripts/exact_roster.py on these files:
+  1 type-1 short                  1   -> day 4 (Thursday of week 1), night shift: no type 1 nurse
+  1 under-staffed shifts          0
+  TOTAL penalty table 9.18     5769   (the penalty has no type 1 term, so the shortage costs nothing)
+  nurses below min / above max  0 / 0; rest, 6 h rest and >6 days in 7 violations: 0
+
+Same check on the submitted roster (data/output/step6_improved_roster/Monthly_Roster_dpt_D.txt, seed 1000):
+  1 type-1 short                  0   (penalty 5844)
+Other runs: 2w seed 3 and 2w seed 1000 show the same shortage (day 4, night); 4-3 seed 1000 has none.
+
+Cause: src/main.cpp, step6_improve(), type 1 repair loop (while cnt1[d][codes[k]] < TYPE1_MIN):
+only a type 1 nurse who is off that day and below her maximum can be added; if none fits the loop stops
+(break). No swap with a working nurse is tried, and the later moves only lower the penalty.
+
+Reproduce (from the repository root):
+  python -c "import sys; sys.path.insert(0,'scripts'); import exact_roster as er; from pathlib import Path; f=Path('stresstest/type1_seed3'); s,_,_=er.load('D',personnel_folder=f); r=er.read_roster(f/'Monthly_Roster_dpt_D.txt',s); print(er.kpis('D',r,s,'seed3'))"
+
+Note: the run was made on Windows (GCC); rand() differs from glibc, so re-running seed=3 on Linux/macOS
+may give a different roster. These files are the roster that was actually checked.
